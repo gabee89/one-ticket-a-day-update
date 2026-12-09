@@ -27,7 +27,7 @@
     document.body.dataset.luckSeason = state.season === "auto" ? (m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn") : state.season;
     document.body.classList.toggle("luck-reduced", reduced());
     const reveal = $("luck-reveal");
-    if (reduced() && (reveal.dataset.finale === "pending" || reveal.dataset.finale === "jumping")) {
+    if (reduced() && ["pending", "jumping", "landed"].includes(reveal.dataset.finale)) {
       clearTimeout(finaleTimer);
       reveal.dataset.revealed = "true";
       delete reveal.dataset.finale;
@@ -316,9 +316,11 @@
       rest.src = "./assets/pastel-reveal-hamster.png"; rest.alt = "";
       actor.append(rest);
       if (onComplete) {
+        const airborne = node("img", undefined, "theme-pose-air");
+        airborne.src = "./assets/pastel-hamster-air.png"; airborne.alt = "";
         const landing = node("img", undefined, "theme-pose-land");
         landing.src = "./assets/pastel-hamster-land.png"; landing.alt = "";
-        actor.append(landing);
+        actor.append(airborne, landing);
       }
       const paw = node("div", undefined, "theme-paw");
       action.append(actor);
@@ -434,10 +436,15 @@
     const { stage, balls } = createThemeStage(state.theme);
     const heading = node("strong", themes[state.theme]), tools = node("div", undefined, "luck-actions");
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
+    function land() {
+      if (target.dataset.finale === "landed") return;
+      target.dataset.finale = "landed";
+      if ($("mission").open && !document.hidden) playRevealSound("celebrate");
+    }
     function finish() {
       clearTimeout(finaleTimer);
+      land();
       target.dataset.finale = "ready";
-      if ($("mission").open && !document.hidden) playRevealSound("celebrate");
     }
     function jump() {
       if (target.dataset.finale !== "pending" || !$("mission").open) return;
@@ -447,7 +454,8 @@
       finaleTimer = setTimeout(finish, 820);
     }
     stage.addEventListener("animationend", event => {
-      if (event.animationName === "hamster-finale-hop" && target.dataset.finale === "jumping") finish();
+      if (event.animationName === "hamster-touchdown" && target.dataset.finale === "jumping") land();
+      if (event.animationName === "hamster-finale-hop" && ["jumping", "landed"].includes(target.dataset.finale)) finish();
     });
     picker.onchange = () => {
       unlockSound();
