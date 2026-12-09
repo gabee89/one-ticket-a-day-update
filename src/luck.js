@@ -214,7 +214,7 @@
       preview.dataset.playing = String(animate);
       title.textContent = themes[state.theme] + " 미리보기";
       scene.src = themeImage(state.theme);
-      paintTheme(stage, balls, [3, 11, 19, 26, 34, 42], animate);
+      paintTheme(stage, balls, [3, 11, 19, 26, 34, 42], state.theme, animate);
     }
     for (const [value, label] of Object.entries(themes)) {
       const option = node("label", undefined, "theme-option");
@@ -254,17 +254,23 @@
     stage.append(scene, balls);
     return { stage, scene, balls };
   }
-  function paintTheme(stage, balls, numbers, animate = true) {
+  function paintTheme(stage, balls, numbers, theme, animate = true) {
     stage.querySelector(".theme-act")?.remove();
+    stage.querySelector(":scope > .theme-paw")?.remove();
+    delete stage.dataset.contact;
     if (animate && !reduced()) {
+      if (theme === "classic" || theme === "cards") stage.dataset.contact = theme;
       const action = node("div", undefined, "theme-act");
       action.setAttribute("aria-hidden", "true");
       const actor = node("img", undefined, "theme-actor");
       actor.src = "./assets/pastel-reveal-hamster.png"; actor.alt = "";
       const paw = node("div", undefined, "theme-paw");
-      const prop = node("span", undefined, "theme-prop");
-      action.append(actor, paw, prop);
-      stage.insertBefore(action, balls);
+      action.append(actor);
+      if (stage.dataset.contact) balls.before(action, paw);
+      else {
+        action.append(paw, node("span", undefined, "theme-prop"));
+        balls.before(action);
+      }
     }
     balls.replaceChildren(...numbers.map((number, i) => {
       const ball = node("span", String(number).padStart(2, "0"));
@@ -367,7 +373,7 @@
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
     const draw = () => {
       delete target.dataset.revealed;
-      paintTheme(stage, balls, batch.entries[Number(picker.value)].nums);
+      paintTheme(stage, balls, batch.entries[Number(picker.value)].nums, state.theme);
     };
     picker.onchange = draw; draw();
     tools.append(picker, button("한 번에 공개", () => { target.dataset.revealed = "true"; }), button("발권 PNG", () => png(batch)));
