@@ -33,7 +33,7 @@
 @keyframes season-drift { 50%{transform:translate(15px,12px) rotate(28deg)} }
 .lucky-dialog { width:min(540px,calc(100% - 24px)); }
 #luck-body { display:grid;gap:10px;padding:16px; }
-#luck-body :is(input:not([type=checkbox]),select,textarea),#luck-reveal select { min-height:40px;border:1px solid #d1c1dc;border-radius:9px;padding:7px;color:#473352;background:#fffafd;font:inherit; }
+#luck-body :is(input:not([type=radio],[type=checkbox]),select,textarea),#luck-reveal select { min-height:40px;border:1px solid #d1c1dc;border-radius:9px;padding:7px;color:#473352;background:#fffafd;font:inherit; }
 .luck-field { display:grid;gap:4px;color:#4b3657; }
 .luck-field:has(input[type=checkbox]) { display:flex;justify-content:space-between; }
 .diary-form { display:grid;gap:7px; }
@@ -51,10 +51,7 @@
 .wish-stars { position:absolute;inset:auto 0 8px;text-align:center;pointer-events:none;color:#e5ac5c;animation:wish-rise 2s infinite; }
 @keyframes candle-flicker { to{transform:scale(.8,1.1)} }
 @keyframes wish-rise { to{transform:translateY(-100px);opacity:0} }
-#luck-body .fortune-cookie { width:min(100%,220px);min-height:98px;justify-self:center;background:radial-gradient(ellipse at 55% 18%,#ffe1a4,#da9956 80%);border:1px solid #af733f;color:#533824;border-radius:60% 45% 55% 43%;box-shadow:inset 0 -9px 0 #b97b4855,0 5px 0 #d4a06f50; }
 .fortune-card { animation:fortune-out .5s ease-out both; }
-#luck-body .fortune-cookie.cracked { animation:cookie-crack .39s ease-out both; }
-@keyframes cookie-crack { 29%{transform:rotate(-8deg)} 60%{clip-path:polygon(0 0,100% 0,100% 100%,54% 100%,49% 45%,43% 100%,0 100%);transform:rotate(6deg)} to{transform:scale(1.12);opacity:0} }
 @keyframes fortune-out { from{transform:translateY(12px) rotate(-3deg);opacity:0} }
 #luck-reveal { padding:10px;border:1px solid #dcd0e6;border-radius:13px;background:#f8f2fb; }
 .theme-stage { display:grid;place-items:center;min-height:86px;margin:4px 0 7px;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(100deg,#eee0f3,#fdf1db); }
@@ -86,3 +83,103 @@
 .luck-reduced #stamp-dialog .stamp-bang { display:none; }
 #luck-reveal[data-theme="pouch"] .theme-stage::after { content:"✦";position:absolute;left:17%;top:10%;color:#b47c3a;text-shadow:100px 39px #c2924f,200px 14px #c2924f;animation:wish-rise 1.8s ease-out both; }
 @media(max-width:470px) { .luck-hub { padding:10px; } #lucky-cat { width:82px;flex-basis:82px; } .lucky-links .btn { font-size:13px; } }
+
+.luck-hub {
+  border-color:#d9d8c9;
+  background:radial-gradient(ellipse at top left,var(--season),transparent 78%),#fffaf0;
+  box-shadow:0 8px 26px #463e2910;
+}
+.lucky-links { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+.luck-hub .btn,.lucky-dialog .btn,#luck-reveal .btn {
+  background:#fffdf6;color:#344b40;border-color:#d9d9c6;
+  box-shadow:0 2px 0 #334b3510;
+}
+:is(.luck-hub,.lucky-dialog,#luck-reveal) .btn:hover { background:#edf1e5; }
+.lucky-dialog .btn.luck-primary { background:#315a48;color:#fff; }
+.lucky-dialog .btn.luck-primary:hover { background:#234637; }
+.lucky-dialog .btn[aria-disabled=true] { color:#43574b;background:#e9eee4;opacity:1;cursor:default; }
+.lucky-dialog { background:#fffdf6;border:1px solid #ddd7c7; }
+.lucky-dialog .mission-top { background:#f4f1e5;border-color:#e9e4d6;color:#274539; }
+#luck-body { gap:14px; }
+#luck-body :is(input:not([type=radio],[type=checkbox]),select,textarea),#luck-reveal select {
+  border-color:#d5d7c8;background:#fffdf8;color:#34483e;
+}
+#luck-body fieldset { margin:0;min-width:0;padding:0;border:0; }
+#luck-body legend { padding:0;margin-bottom:9px;font-weight:800;color:#274539; }
+.settings-banner {
+  height:clamp(145px,35vw,194px);overflow:hidden;border-radius:14px;
+  background:#acb78a;
+}
+.settings-banner img { display:block;width:100%;height:100%;object-fit:cover;object-position:75% 54%; }
+.theme-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
+.theme-option {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;min-height:77px;padding:6px;text-align:center;cursor:pointer;
+  font-size:clamp(.76rem,3vw,.9rem);line-height:1.2;font-weight:750;
+  color:#405549;border:1px solid #dddfd0;border-radius:12px;background:#fffdf7;
+}
+.theme-option:hover { background:#f3f5ed; }
+.theme-option:has(:checked) { border-color:#49755d;background:#edf4ea;box-shadow:inset 0 0 0 1px #49755d; }
+.theme-option:has(:focus-visible) { outline:2px solid #315a48;outline-offset:2px; }
+.theme-option input { position:absolute;opacity:0;width:1px;height:1px; }
+.theme-symbol { display:grid;place-items:center;width:29px;height:29px;border-radius:9px;color:#335846;background:#dbe7d6;font-size:20px; }
+.theme-option[data-theme=cards] .theme-symbol { background:#ecdfbc;color:#75541f; }
+.theme-option[data-theme=pouch] .theme-symbol { background:#f3dce6;color:#793b5c; }
+.theme-option[data-theme=crystal] .theme-symbol { background:#e1e5fa;color:#384d85; }
+.theme-option[data-theme=sticks] .theme-symbol { background:#f4ddbf;color:#784b28; }
+.theme-option[data-theme=capsule] .theme-symbol { background:#d5ebe8;color:#2e615c; }
+.settings-preview { padding:10px;border:1px solid #dddccc;border-radius:14px;background:#f7f5ea; }
+.preview-top { display:flex;justify-content:space-between;align-items:center;gap:8px;color:#344a3e; }
+.preview-top strong { font-size:.9rem; }
+.preview-top .btn { flex-shrink:0;font-size:.82rem; }
+.settings-preview .theme-stage { margin:8px 0 0;min-height:105px;padding:8px 0; }
+.settings-preview[data-playing=false] :is(.theme-stage::before,.theme-balls span) { animation:none; }
+#luck-body .luck-preferences { display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr)); }
+.luck-preferences .luck-field { min-width:0;font-size:.88rem;color:#34483e; }
+.luck-preferences :is(input:not([type=checkbox]),select) { width:100%;min-width:0; }
+.luck-preferences .luck-field:has(input[type=checkbox]) {
+  align-items:center;min-height:44px;padding:8px 10px;border-radius:10px;background:#f5f3e9;
+}
+.luck-preferences input[type=checkbox] { accent-color:#315a48;width:18px;height:18px; }
+.cookie-stage {
+  position:relative;isolation:isolate;display:grid;place-items:center;min-height:222px;overflow:hidden;
+  padding:20px;border-radius:16px;background:radial-gradient(ellipse,#fff5d5,#f0e4cc 85%);
+}
+.cookie-art { position:absolute;width:min(60%,225px);aspect-ratio:3/2; }
+.cookie-half { position:absolute;inset:0;width:100%;height:100%;object-fit:contain; }
+.cookie-half.left { clip-path:polygon(0 0,51% 0,49% 30%,54% 54%,48% 75%,51% 100%,0 100%); }
+.cookie-half.right { clip-path:polygon(51% 0,100% 0,100% 100%,51% 100%,48% 75%,54% 54%,49% 30%); }
+[data-cookie=opening] .cookie-art { animation:cookie-wiggle .23s ease-in-out both; }
+[data-cookie=opening] .cookie-half { animation:cookie-split .41s .23s cubic-bezier(.2,.65,.27,1) both; }
+.cookie-half.left { --away:-53%;--turn:-26deg; }
+.cookie-half.right { --away:53%;--turn:26deg; }
+.cookie-sparks { position:absolute;inset:50% auto auto 50%;pointer-events:none; }
+.cookie-sparks span { position:absolute;color:#b26b17;opacity:0;font-size:20px; }
+[data-cookie=opening] .cookie-sparks span { animation:cookie-spark .42s .22s ease-out both; }
+[data-cookie=revealed] .cookie-art,[data-cookie=restored] .cookie-art { display:none; }
+.cookie-stage .fortune-card {
+  position:relative;width:min(100%,355px);padding:20px 18px;text-align:center;font-size:1rem;
+  line-height:1.65;color:#483825;background:#fffdf4;border:1px solid #dcbf89;border-radius:9px;
+  box-shadow:0 10px 22px #6a471821;
+}
+[data-cookie=restored] .fortune-card { animation:none; }
+.cookie-stage+.luck-actions { justify-content:center; }
+.cookie-history { padding:10px 12px;border:1px solid #e8e0cc;border-radius:12px;color:#554832; }
+.cookie-history ul { margin:9px 0 0;padding-left:19px; }
+.cookie-history li+li { margin-top:8px; }
+#luck-body > [role=status]:empty { display:none; }
+#luck-body > [role=status] { margin:0;text-align:center;color:#3f5b49; }
+.diary-toolbar { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+.diary-entry { border-color:#e4decc;background:#fffdf6; }
+.diary-entry[open] { box-shadow:0 5px 16px #463e2910; }
+.diary-numbers { padding:5px 9px;border-radius:6px;background:#eef1e6;color:#344a3e; }
+.luck-calendar { padding:8px;border:1px solid #e4decc;border-radius:12px;background:#fbf8ed; }
+.luck-calendar .btn[aria-pressed=true] { background:#315a48;color:white; }
+@keyframes cookie-wiggle { 25%{transform:rotate(-7deg) scale(.97)} 65%{transform:rotate(7deg) scale(1.04)} }
+@keyframes cookie-split { to{transform:translate(var(--away),12%) rotate(var(--turn));opacity:0} }
+@keyframes cookie-spark {
+  from{transform:rotate(var(--angle)) translateX(10px);opacity:1}
+  to{transform:rotate(var(--angle)) translateX(clamp(55px,24vw,120px));opacity:0}
+}
+@media(max-width:470px) { .lucky-links { width:100%; } }
+@media(max-width:355px) { #luck-body .luck-preferences { grid-template-columns:1fr; } }

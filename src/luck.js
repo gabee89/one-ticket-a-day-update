@@ -34,7 +34,7 @@
     if (canPlaySound() && audioContext?.state === "running") {
       const voice = audioContext.createOscillator(), level = audioContext.createGain();
       const now = audioContext.currentTime;
-      const [from, to, seconds] = { tap:[550,720,.09], wish:[440,660,.45], cookie:[375,190,.16], ticket:[660,990,.24] }[kind];
+      const [from, to, seconds] = { tap:[550,720,.09], wish:[440,660,.45], cookie:[375,190,.16], fortune:[740,1110,.27], ticket:[660,990,.24] }[kind];
       voice.type = kind === "cookie" ? "triangle" : "sine";
       voice.frequency.setValueAtTime(from, now); voice.frequency.exponentialRampToValueAtTime(to, now + seconds);
       level.gain.setValueAtTime(.09, now); level.gain.exponentialRampToValueAtTime(.001, now + seconds);
@@ -123,41 +123,122 @@
     body.append(node("p", "소원은 번호 뽑기와 별개의 마음 기록이에요."), picker, custom, stage, result, actions);
   }
   function drawCookie() {
+    const stage = node("div", undefined, "cookie-stage");
+    const art = node("div", undefined, "cookie-art");
+    art.setAttribute("aria-hidden", "true");
+    for (const side of ["left", "right"]) {
+      const half = node("img", undefined, "cookie-half " + side);
+      half.src = "./assets/fortune-cookie.png"; half.alt = "";
+      art.append(half);
+    }
+    const sparks = node("div", undefined, "cookie-sparks");
+    sparks.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 8; i++) {
+      const spark = node("span", i % 2 ? "✦" : "·");
+      spark.style.setProperty("--angle", i * 45 + "deg");
+      sparks.append(spark);
+    }
     const cookie = button("쿠키 열기", () => {
       if (shownCookie) return;
       shownCookie = messages[Math.floor(Math.random() * messages.length)];
-      cookie.classList.add("cracked"); cookie.disabled = true; cue("cookie");
-      if (reduced()) reveal(); else timer = setTimeout(reveal, 390);
+      stage.dataset.cookie = "opening";
+      cookie.setAttribute("aria-disabled", "true");
+      cue("cookie");
+      if (reduced()) reveal(true); else timer = setTimeout(() => reveal(true), 640);
     });
-    cookie.classList.add("fortune-cookie");
+    cookie.classList.add("luck-primary");
     const card = node("blockquote", undefined, "fortune-card");
+    card.setAttribute("role", "status");
     const actions = node("div", undefined, "luck-actions");
     const status = node("p"); status.setAttribute("role", "status");
-    function reveal() {
-      card.textContent = shownCookie; card.hidden = false; cookie.hidden = true;
-      actions.replaceChildren(button("메시지 저장", () => {
+    const history = node("details", undefined, "cookie-history");
+    const title = node("summary"), list = node("ul");
+    const refreshHistory = () => {
+      title.textContent = "저장한 메시지 (" + state.cards.length + ")";
+      list.replaceChildren(...state.cards.map(text => node("li", text)));
+      list.hidden = !state.cards.length;
+    };
+    function reveal(animate) {
+      stage.dataset.cookie = animate ? "revealed" : "restored";
+      card.hidden = false; card.textContent = shownCookie;
+      const saveMessage = button("메시지 저장", () => {
+        if (saveMessage.hasAttribute("aria-disabled")) return;
         if (!state.cards.includes(shownCookie)) state.cards.push(shownCookie);
-        status.textContent = save() ? "메시지를 보관했어요." : "이 창에 메시지를 보관했어요.";
-      }), button("다른 쿠키 열기", () => { shownCookie = ""; open("cookie"); }));
+        const stored = save();
+        refreshHistory();
+        status.textContent = stored ? "메시지를 보관했어요." : "이 창에 메시지를 보관했어요.";
+        if (stored) {
+          saveMessage.textContent = "저장됨";
+          saveMessage.setAttribute("aria-disabled", "true");
+        }
+      });
+      saveMessage.classList.add("luck-primary");
+      actions.replaceChildren(saveMessage, button("다른 쿠키 열기", () => {
+        shownCookie = ""; open("cookie"); body.querySelector(".luck-primary").focus();
+      }));
+      if (animate) { cue("fortune"); saveMessage.focus({ preventScroll: true }); }
     }
-    const history = node("details"); history.append(node("summary", "저장한 메시지 (" + state.cards.length + ")"));
-    const list = node("ul"); state.cards.forEach(text => list.append(node("li", text))); history.append(list);
+    history.append(title, list); refreshHistory();
     card.hidden = true;
-    body.append(cookie, card, actions, status, history);
+    stage.append(art, sparks, card); actions.append(cookie);
+    body.append(stage, actions, status, history);
     if (shownCookie) reveal();
   }
   function drawSettings() {
+    const banner = node("div", undefined, "settings-banner");
+    const image = node("img");
+    image.alt = ""; image.src = "./assets/reveal-workshop.jpg";
+    banner.append(image);
+    const group = node("fieldset", undefined, "theme-options");
+    group.append(node("legend", "번호 공개 테마"));
+    const grid = node("div", undefined, "theme-grid");
+    const preview = node("div", undefined, "settings-preview");
+    const stage = node("div", undefined, "theme-stage");
+    const balls = node("div", undefined, "theme-balls");
+    const title = node("strong");
+    const replay = button("연출 재생", () => showPreview(true));
+    const previewTop = node("div", undefined, "preview-top");
+    previewTop.append(title, replay);
+    stage.append(balls); preview.append(previewTop, stage);
+    function showPreview(animate) {
+      preview.dataset.theme = state.theme;
+      preview.dataset.playing = String(animate);
+      title.textContent = themes[state.theme] + " 미리보기";
+      paintBalls(balls, [3, 11, 19, 26, 34, 42]);
+    }
+    const symbols = { classic:"●", cards:"♧", pouch:"福", crystal:"✧", sticks:"Ⅲ", capsule:"◒" };
+    for (const [value, label] of Object.entries(themes)) {
+      const option = node("label", undefined, "theme-option");
+      option.dataset.theme = value;
+      const radio = node("input");
+      radio.type = "radio"; radio.name = "reveal-theme"; radio.value = value;
+      radio.checked = state.theme === value;
+      radio.onchange = () => { state.theme = radio.value; save(); showPreview(false); };
+      const icon = node("span", symbols[value], "theme-symbol");
+      icon.setAttribute("aria-hidden", "true");
+      option.append(radio, icon, node("span", label));
+      grid.append(option);
+    }
+    group.append(grid); showPreview(false);
     const name = node("input"); name.value = state.name; name.maxLength = 12; name.setAttribute("aria-label", "고양이 이름");
     name.onchange = () => { state.name = name.value.trim() || defaults.name; name.value = state.name; save(); apply(); };
-    const theme = select(themes, state.theme, "번호 공개 테마"), season = select(seasons, state.season, "계절");
-    theme.onchange = () => { state.theme = theme.value; save(); };
+    const season = select(seasons, state.season, "계절");
     season.onchange = () => { state.season = season.value; save(); apply(); };
-    body.append(node("p", "번호 공개 테마는 이미 뽑힌 번호를 보여주는 방식만 바꿔요."), field("고양이 이름", name), field("번호 공개 테마", theme), field("계절", season));
+    const preferences = node("fieldset", undefined, "luck-preferences");
+    preferences.append(node("legend", "화면과 효과"), field("고양이 이름", name), field("계절", season));
     for (const [key, label] of [["reduced", "애니메이션 줄이기"], ["vibration", "짧은 진동 사용"]]) {
       const input = node("input"); input.type = "checkbox"; input.checked = state[key];
       input.onchange = () => { state[key] = input.checked; save(); apply(); };
-      body.append(field(label, input));
+      preferences.append(field(label, input));
     }
+    body.append(banner, group, preview, preferences);
+  }
+  function paintBalls(container, numbers) {
+    container.replaceChildren(...numbers.map((number, i) => {
+      const ball = node("span", String(number).padStart(2, "0"));
+      ball.style.setProperty("--step", i);
+      return ball;
+    }));
   }
   function field(label, control) {
     const item = node("label", undefined, "luck-field"); item.append(node("span", label), control);
@@ -188,7 +269,9 @@
     const batches = archive.batches.filter(batch => dateKey(new Date(batch.at)).startsWith(month));
     const monthInput = node("input"); monthInput.type = "month"; monthInput.value = month; monthInput.setAttribute("aria-label", "조회할 달");
     monthInput.onchange = () => { if (monthInput.value) { month = monthInput.value; day = ""; open("diary"); } };
-    body.append(monthInput, button(calendar ? "목록 보기" : "달력 보기", () => { calendar = !calendar; day = ""; open("diary"); }));
+    const toolbar = node("div", undefined, "diary-toolbar");
+    toolbar.append(monthInput, button(calendar ? "목록 보기" : "달력 보기", () => { calendar = !calendar; day = ""; open("diary"); }));
+    body.append(toolbar);
     if (calendar) {
       const grid = node("div", undefined, "luck-calendar");
       const [year, m] = month.split("-").map(Number);
@@ -252,10 +335,7 @@
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
     const draw = () => {
       delete target.dataset.revealed;
-      balls.replaceChildren(...batch.entries[Number(picker.value)].nums.map((number, i) => {
-        const ball = node("span", String(number).padStart(2, "0"));
-        ball.style.setProperty("--step", i); return ball;
-      }));
+      paintBalls(balls, batch.entries[Number(picker.value)].nums);
     };
     picker.onchange = draw; draw();
     tools.append(picker, button("한 번에 공개", () => { target.dataset.revealed = "true"; }), button("발권 PNG", () => png(batch)));
