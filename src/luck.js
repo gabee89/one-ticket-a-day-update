@@ -210,7 +210,7 @@
     };
     const blow = () => {
       if (!dialog.open || !stage.isConnected || stage.dataset.wishPhase !== "pray") return;
-      if (reduced()) { finish(); return; }
+      // Reduced motion keeps the poses and candle story; CSS removes movement.
       stage.dataset.wishPhase = "blowing";
       figure.dataset.pose = "blow";
       timer = setTimeout(finish, 920);
@@ -222,7 +222,6 @@
       pendingWish = wish; wishedAt = new Date(); picker.disabled = true; custom.disabled = true;
       stage.dataset.wishPhase = "pray"; figure.dataset.pose = "pray"; cue("wish");
       actions.replaceChildren(button("바로 마치기", finish));
-      if (reduced()) return finish();
       timer = setTimeout(blow, 2300);
     }));
     body.append(node("p", "소원은 번호 뽑기와 별개의 마음 기록이에요."), picker, custom, stage, result, actions);
