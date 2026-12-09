@@ -66,20 +66,22 @@
     }
     if (state.vibration && navigator.vibrate) navigator.vibrate(24);
   }
-  const revealSounds = {
+  const luckSounds = {
     classic: { length: .13, tones: [[620,440,.17,42],[1460,1320,.10,77]], noise: [.05,105,.42] },
     cards: { length: .11, tones: [[850,580,.065,70]], noise: [.21,45,.84] },
     pouch: { length: .17, tones: [[285,180,.09,36]], noise: [.34,26,.16] },
     crystal: { length: .29, tones: [[1319,1319,.12,17],[1976,1976,.086,23,.024],[2637,2637,.05,26,.05]] },
     sticks: { length: .14, tones: [[460,398,.22,47],[1110,920,.10,86]], noise: [.035,100,.55] },
     capsule: { length: .14, tones: [[1580,485,.2,72],[570,240,.14,46]], noise: [.12,101,.68] },
-    celebrate: { length: .32, tones: [[523,523,.12,20],[659,659,.105,22,.045],[784,784,.14,16,.09],[1568,1568,.036,25,.09]] }
+    celebrate: { length: .32, tones: [[523,523,.12,20],[659,659,.105,22,.045],[784,784,.14,16,.09],[1568,1568,.036,25,.09]] },
+    breath: { length: .34, tones: [], noise: [.32,8,.12,.053] },
+    candleOut: { length: .24, tones: [[640,520,.065,19],[962,864,.042,25,.014]], noise: [.055,58,.31] }
   };
-  function playRevealSound(theme) {
+  function playLuckSound(effect) {
     if (!canPlaySound() || audioContext?.state !== "running") return;
-    const key = "reveal-" + theme;
+    const key = "luck-" + effect;
     if (!soundBuffers.has(key)) {
-      const { length, tones, noise } = revealSounds[theme];
+      const { length, tones, noise } = luckSounds[effect];
       const rate = audioContext.sampleRate;
       const buffer = audioContext.createBuffer(1, Math.ceil(length * rate), rate);
       const samples = buffer.getChannelData(0);
@@ -95,10 +97,10 @@
           value += Math.sin(2 * Math.PI * cycles) * level * Math.exp(-decay * elapsed) * Math.min(1, elapsed / .002);
         }
         if (noise) {
-          const [level, decay, smoothing] = noise;
+          const [level, decay, smoothing, attack = .003] = noise;
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
           filtered += (seed / 2147483648 - 1 - filtered) * smoothing;
-          value += filtered * level * Math.exp(-decay * time) * Math.min(1, time / .003);
+          value += filtered * level * Math.exp(-decay * time) * Math.min(1, time / attack);
         }
         samples[i] = value * Math.min(1, (length - time) / .018);
       }
@@ -172,8 +174,15 @@
       figure.append(image);
     }
     const candle = node("div", undefined, "candle");
-    candle.append(node("i", undefined, "candle-flame"), node("i", undefined, "candle-smoke"));
+    const flame = node("i", undefined, "candle-flame");
+    candle.append(flame, node("i", undefined, "candle-smoke"));
     const breath = node("span", undefined, "wish-breath");
+    const playWishSound = (event, animation, effect) => {
+      if (event.animationName === animation && stage.isConnected && dialog.open &&
+          stage.dataset.wishPhase === "blowing" && !reduced() && !document.hidden) playLuckSound(effect);
+    };
+    breath.addEventListener("animationstart", event => playWishSound(event, "wish-breath", "breath"));
+    flame.addEventListener("animationend", event => playWishSound(event, "candle-out", "candleOut"));
     stage.setAttribute("aria-hidden", "true");
     stage.append(figure, candle, breath, node("div", "✦　✧　✦　✧", "wish-stars"));
     const result = node("p"); result.setAttribute("role", "status");
@@ -359,7 +368,7 @@
         ball.addEventListener("animationend", event => {
           if (event.animationName !== "reveal-number-ink" || !ball.isConnected || ball.hasAttribute("data-number-shown")) return;
           ball.dataset.numberShown = "";
-          if (ball.closest("dialog")?.open && !ball.closest("[data-revealed]") && !document.hidden && !reduced()) playRevealSound(theme);
+          if (ball.closest("dialog")?.open && !ball.closest("[data-revealed]") && !document.hidden && !reduced()) playLuckSound(theme);
           if (i === numbers.length - 1) onComplete?.();
         });
       }
@@ -553,7 +562,7 @@
         stage.append(burst);
       }
       target.dataset.finale = "landed";
-      if ($("mission").open && !document.hidden) playRevealSound("celebrate");
+      if ($("mission").open && !document.hidden) playLuckSound("celebrate");
     }
     function finish() {
       clearTimeout(finaleTimer);
