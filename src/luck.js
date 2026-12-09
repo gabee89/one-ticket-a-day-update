@@ -28,10 +28,10 @@
   const starts = ["오늘의 나에게", "바쁜 하루 끝에", "작은 용기가 필요한 순간에", "잠깐 쉬어가는 지금", "마음 둘 곳이 필요한 날에", "따뜻한 차 한 잔과 함께", "익숙한 길을 걷는 오늘", "스스로를 돌아보는 시간에", "천천히 숨을 고르는 순간에", "평범했던 하루에도"];
   const endings = ["고생했다는 말을 건네 보세요.", "기분 좋은 기억을 하나 남겨 봐요.", "작은 기쁨 하나면 충분해요.", "다음 일은 잠시 미뤄도 괜찮아요.", "자기만의 속도를 잊지 마세요.", "편안한 숨을 한 번 쉬어 보세요.", "마음에 남은 좋은 말을 떠올려 봐요.", "가까운 사람에게 안부를 전해 봐요.", "조금 더 다정해져도 괜찮아요.", "당신의 노력을 응원합니다.", "따뜻한 순간이 곁에 머물기를 바라요."];
   const messages = starts.flatMap(start => endings.map(end => start + " " + end));
-  const dialog = $("luck-dialog"), body = $("luck-body"), cat = $("lucky-cat");
+  const dialog = $("luck-dialog"), body = $("luck-body"), mascot = $("lucky-hamster");
   const reduceMedia = matchMedia("(prefers-reduced-motion: reduce)");
   const reduced = () => state.reduced || reduceMedia.matches;
-  let timer, catTimer, finaleTimer, pendingWish = "", shownCookie = "";
+  let timer, mascotTimer, finaleTimer, pendingWish = "", shownCookie = "";
   const dateKey = date => new Intl.DateTimeFormat("sv-SE").format(date);
   let month = dateKey(new Date()).slice(0, 7), calendar = false, day = "";
   function save() {
@@ -49,7 +49,7 @@
       delete reveal.dataset.finale;
     }
     $("luck-title").textContent = state.name + "의 작은 쉼터";
-    cat.setAttribute("aria-label", state.name + "에게 인사하기");
+    mascot.setAttribute("aria-label", state.name + "에게 인사하기");
   }
   function cue(kind = "tap") {
     unlockSound();
@@ -107,27 +107,18 @@
     playEffect(key);
   }
   function pose(name, duration) {
-    clearTimeout(catTimer);
-    cat.dataset.pose = name;
-    if (duration) catTimer = setTimeout(() => pose("idle"), duration);
+    clearTimeout(mascotTimer);
+    mascot.dataset.pose = name;
+    if (duration) mascotTimer = setTimeout(() => pose("idle"), duration);
   }
-  cat.innerHTML = `<svg viewBox="0 0 160 145" aria-hidden="true">
-    <path class="cat-tail" d="M104 111q43 11 37-28" fill="none" stroke="#d28f76" stroke-width="15" stroke-linecap="round"/>
-    <g class="cat-body" stroke="#855f63" stroke-width="2.5" stroke-linejoin="round">
-    <ellipse cx="77" cy="106" rx="35" ry="28" fill="#f9dfc8"/>
-    <path d="M33 61Q23 0 59 27Q79 20 96 28Q132 2 122 65Q129 94 82 100Q31 99 33 61Z" fill="#fae1c9"/>
-    <path d="M38 47l-1-21 17 13m48 1 15-14-1 23" fill="#e6a4a6" stroke="none"/>
-    <g class="cat-eyes" fill="#634551" stroke="none"><ellipse cx="61" cy="64" rx="3.5" ry="5"/><ellipse cx="97" cy="64" rx="3.5" ry="5"/></g>
-    <path class="cat-closed" d="M55 65q6 5 12 0m24 0q6 5 12 0" fill="none" stroke-linecap="round"/>
-    <path d="M76 73l4 2 4-2m-4 2q-4 11-11 4m11-4q4 11 11 4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="50" cy="76" rx="7" ry="4" fill="#efb0aa" stroke="none"/><ellipse cx="108" cy="76" rx="7" ry="4" fill="#efb0aa" stroke="none"/>
-    <path class="cat-scarf" d="M49 97q30 12 58 0l-6 13-13 1 6 21-14-3-6-18-22-3Z" fill="#ab8ab7"/>
-    <path d="M79 110q-16-7-9-13 7-2 9 7 0-15 8-10 5 6-3 11 15-6 15 1-2 7-14 5 5 9-3 11-6-2-3-12Z" fill="#7fa483" stroke="#58755f"/>
-    <ellipse class="cat-paw left" cx="55" cy="111" rx="10" ry="8" fill="#fae1c9"/>
-    <ellipse class="cat-paw right" cx="102" cy="111" rx="10" ry="8" fill="#fae1c9"/>
-    </g></svg>`;
-  cat.onclick = () => { cue(); pose("wave", 1750); $("cat-greeting").textContent = "안녕하세요! 잠깐 숨을 돌려도 좋아요."; };
-  cat.onpointerenter = () => { if (cat.dataset.pose === "idle" || !cat.dataset.pose) pose("stretch", 1600); };
+  mascot.onclick = () => {
+    cue();
+    pose("wave", 1750);
+    $("hamster-greeting").textContent = "안녕하세요! 잠깐 숨을 돌려도 좋아요.";
+  };
+  mascot.onpointerenter = () => {
+    if (mascot.dataset.pose === "idle") pose("stretch", 1600);
+  };
   const drawPanel = $("draw-panel"), drawControl = $("open-draw");
   function showDraw(open) {
     drawPanel.hidden = !open;
@@ -174,9 +165,8 @@
     const custom = node("input"); custom.placeholder = "소원을 적어 주세요"; custom.setAttribute("aria-label", custom.placeholder); custom.maxLength = 100; custom.hidden = true;
     picker.onchange = () => { custom.hidden = picker.value !== "직접 입력"; };
     const stage = node("div", undefined, "wish-stage");
-    const figure = cat.firstElementChild.cloneNode(true); figure.dataset.pose = "pray";
+    const figure = mascot.firstElementChild.cloneNode(true); figure.dataset.pose = "idle";
     stage.append(figure, node("span", "", "candle"), node("div", "✦　✧　✦　✧", "wish-stars"));
-    stage.hidden = true;
     const result = node("p"); result.setAttribute("role", "status");
     const finish = () => {
       clearTimeout(timer); delete dialog.dataset.praying; figure.dataset.pose = "joy";
@@ -187,7 +177,7 @@
     actions.append(button("소원 빌기", () => {
       const wish = custom.hidden ? picker.value : custom.value.trim();
       if (!wish) { custom.focus(); return; }
-      pendingWish = wish; picker.disabled = true; custom.disabled = true; stage.hidden = false; cue("wish");
+      pendingWish = wish; picker.disabled = true; custom.disabled = true; figure.dataset.pose = "pray"; cue("wish");
       actions.replaceChildren(button("바로 마치기", finish));
       if (reduced()) return finish();
       dialog.dataset.praying = "true"; timer = setTimeout(finish, 3000);
@@ -294,12 +284,12 @@
       grid.append(option);
     }
     group.append(grid); showPreview(false);
-    const name = node("input"); name.value = state.name; name.maxLength = 12; name.setAttribute("aria-label", "고양이 이름");
+    const name = node("input"); name.value = state.name; name.maxLength = 12; name.setAttribute("aria-label", "햄스터 이름");
     name.onchange = () => { state.name = name.value.trim() || defaults.name; name.value = state.name; save(); apply(); };
     const season = select(seasons, state.season, "계절");
     season.onchange = () => { state.season = season.value; save(); apply(); };
     const preferences = node("fieldset", undefined, "luck-preferences");
-    preferences.append(node("legend", "화면과 효과"), field("고양이 이름", name), field("계절", season));
+    preferences.append(node("legend", "화면과 효과"), field("햄스터 이름", name), field("계절", season));
     for (const [key, label] of [["reduced", "애니메이션 줄이기"], ["vibration", "짧은 진동 사용"]]) {
       const input = node("input"); input.type = "checkbox"; input.checked = state[key];
       input.onchange = () => { state[key] = input.checked; save(); apply(); };
@@ -383,17 +373,40 @@
     ctx.fillStyle = fill; ctx.fill();
     ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke();
   }
-  function png(batch, theme) {
+  async function png(batch, theme) {
     const art = Object.hasOwn(ticketArt, theme) ? ticketArt[theme] : null;
     const paper = art?.paper || "#fffdf7";
     const edge = art?.edge || "#e6d9df";
     const canvas = node("canvas"); canvas.width = 1440; canvas.height = 320 + batch.entries.length * 218;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#fff8ea"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#50355d"; ctx.font = "bold 65px sans-serif"; ctx.fillText("오늘도 한 장", 78, 110);
-    ctx.font = "34px sans-serif"; ctx.fillText(dateKey(new Date(batch.at)) + " · " + (themes[theme] || "번호 기록") + " · 모의 발권", 78, 178);
+    ctx.fillStyle = "#50355d"; ctx.font = "bold 65px sans-serif"; ctx.fillText("오늘도 한 장", 78, 105);
+    ctx.font = "31px sans-serif"; ctx.fillText((themes[theme] || "번호 기록") + " · 모의 발권", 78, 156);
+    ctx.font = "30px sans-serif"; ctx.fillText("발권 " + batchTime(batch), 78, 207);
     const purchase = archive.stamps.find(item => item.batchId === batch.id);
-    ctx.font = "26px sans-serif"; ctx.fillText(purchase ? "구매일 " + purchase.date : "구매일 미기록", 78, 226);
+    if (purchase) {
+      ctx.save();
+      ctx.translate(860, 181);
+      ctx.rotate(-.1);
+      ticketBox(ctx, -127, -36, 254, 72, 12, "#fff1ed", "#b8626d");
+      ctx.strokeStyle = "#b8626d"; ctx.lineWidth = 1; ctx.strokeRect(-120, -29, 240, 58);
+      ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#913f50"; ctx.fillText("구매일 " + purchase.date, 0, 1);
+      ctx.restore();
+    }
+    const portrait = node("img");
+    portrait.src = themeImage(art ? theme : "classic");
+    const portraitReady = await portrait.decode().then(() => true, () => false);
+    if (portraitReady) {
+      ctx.save();
+      ticketBox(ctx, 1062, 46, 300, 188, 20, paper, edge);
+      ctx.clip();
+      const width = portrait.naturalWidth, height = portrait.naturalHeight;
+      const cropHeight = Math.min(height, width * 188 / 300);
+      const cropWidth = Math.min(width, height * 300 / 188);
+      ctx.drawImage(portrait, (width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight, 1062, 46, 300, 188);
+      ctx.restore();
+    }
     batch.entries.forEach((entry, index) => {
       const top = 270 + index * 218;
       ticketBox(ctx, 78, top, 1284, 198, 26, paper, edge);
@@ -575,6 +588,6 @@
     if (state.vibration && navigator.vibrate) navigator.vibrate(24);
   });
   reduceMedia.addEventListener("change", apply);
-  setInterval(() => { if (!dialog.open && !$("mission").open && cat.dataset.pose === "idle") pose("sleep", 2300); }, 29000);
+  setInterval(() => { if (!dialog.open && !$("mission").open && mascot.dataset.pose === "idle") pose("sleep", 2300); }, 29000);
   apply(); pose("idle");
 })();

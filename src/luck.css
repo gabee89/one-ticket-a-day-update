@@ -6,30 +6,25 @@
 .lucky-host::after { content:var(--petal);position:absolute;left:0;top:1px;color:#886196;pointer-events:none;animation:season-drift 5s ease-in-out infinite; }
 .lucky-host h2 { font-size:21px;letter-spacing:-.04em;margin:0;color:#513b60; }
 .lucky-host p { font-size:14px;margin:4px 0;color:#584963; }
-#lucky-cat { background:none;border:0;padding:0;width:104px;flex:0 0 104px;cursor:pointer; }
-#lucky-cat svg,.wish-stage svg { display:block;width:100%;overflow:visible; }
+#lucky-hamster { background:none;border:0;padding:0;width:104px;flex:0 0 104px;cursor:pointer; }
 .lucky-links,.luck-actions { display:flex;flex-wrap:wrap;gap:7px; }
 .luck-hub .btn,.lucky-dialog .btn,#luck-reveal .btn { min-height:42px;background:#fff9fd;color:#583e68; }
-.cat-body { transform-origin:50% 90%;animation:cat-breath 2.9s ease-in-out infinite; }
-.cat-tail { transform-origin:107px 110px;animation:cat-tail 1.9s ease-in-out infinite; }
-.cat-eyes { transform-origin:center;transform-box:fill-box;animation:cat-blink 4.6s infinite; }
-.cat-closed,.cat-scarf { opacity:0; }
-[data-luck-season="winter"] .cat-scarf { opacity:1; }
-[data-pose="wave"] .right { transform-origin:100px 108px;animation:cat-wave .42s alternate 4; }
-[data-pose="joy"] .cat-body { animation:cat-hop .48s ease-out 2; }
-[data-pose="stretch"] .cat-body { animation:cat-stretch 1.2s ease-in-out; }
-[data-pose="watch"] .cat-eyes { transform:translateX(3px);animation:none; }
-:is([data-pose="pray"],[data-pose="sleep"],[data-pose="joy"],[data-pose="wave"]) .cat-eyes { opacity:0; }
-:is([data-pose="pray"],[data-pose="sleep"],[data-pose="joy"],[data-pose="wave"]) .cat-closed { opacity:1; }
-[data-pose="pray"] .left { transform:translateX(17px); }
-[data-pose="pray"] .right { transform:translateX(-17px); }
-[data-pose="sleep"] .cat-body { transform:rotate(-9deg);animation:none; }
-@keyframes cat-breath { 50%{transform:scale(1.025,.98)} }
-@keyframes cat-tail { 50%{transform:rotate(15deg)} }
-@keyframes cat-blink { 0%,93%,100%{transform:scaleY(1)} 96%{transform:scaleY(.08)} }
-@keyframes cat-wave { to{transform:translate(3px,-21px) rotate(22deg)} }
-@keyframes cat-hop { 45%{transform:translateY(-10px)} }
-@keyframes cat-stretch { 45%{transform:scale(1.08,.9)} }
+.luck-hamster { position:relative;display:block;width:100%;aspect-ratio:1;transform-origin:50% 90%; }
+.luck-hamster img { position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom; }
+.luck-hamster .luck-hamster-joy { opacity:0; }
+:is([data-pose="joy"],[data-pose="wave"]) :is(.luck-hamster img:first-child) { opacity:0; }
+:is([data-pose="joy"],[data-pose="wave"]) .luck-hamster-joy { opacity:1; }
+#lucky-hamster[data-pose="idle"] .luck-hamster { animation:mascot-breath 2.9s ease-in-out infinite; }
+#lucky-hamster[data-pose="stretch"] .luck-hamster { animation:mascot-stretch 1.2s ease-in-out; }
+#lucky-hamster[data-pose="sleep"] .luck-hamster { transform:rotate(-9deg) scale(.95); }
+#lucky-hamster[data-pose="watch"] .luck-hamster { transform:rotate(5deg); }
+#lucky-hamster:is([data-pose="joy"],[data-pose="wave"]) .luck-hamster,
+.luck-hamster[data-pose="joy"] { animation:mascot-hop .48s ease-out 2; }
+.luck-hamster[data-pose="pray"] { animation:mascot-pray 1.6s ease-in-out infinite; }
+@keyframes mascot-breath { 50% { transform:scale(1.025,.98); } }
+@keyframes mascot-hop { 45% { transform:translateY(-9px) rotate(-4deg); } }
+@keyframes mascot-stretch { 45% { transform:scale(1.07,.9); } }
+@keyframes mascot-pray { 50% { transform:translateY(2px) scale(1.025,.96); } }
 @keyframes season-drift { 50%{transform:translate(15px,12px) rotate(28deg)} }
 .lucky-dialog { width:min(540px,calc(100% - 24px)); }
 #luck-body { display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:16px; }
@@ -45,7 +40,9 @@
 .luck-calendar .btn[aria-pressed=true] { background:#e3d3ec; }
 .wish-stage { min-height:176px;position:relative;display:grid;place-items:center;border-radius:15px;background:#f5e6ec;transition:background .6s; }
 [data-praying] .wish-stage { background:#4f3d64; }
-.wish-stage svg { width:125px; }
+.wish-stage .luck-hamster { width:128px; }
+.wish-stage .wish-stars { display:none; }
+[data-praying] .wish-stage .wish-stars { display:block; }
 .candle { position:absolute;bottom:18px;left:24%;width:12px;height:27px;border-radius:4px;background:#f8d6a7; }
 .candle::before { content:"";position:absolute;top:-14px;left:3px;width:7px;height:12px;background:#ffdd88;border-radius:80% 25% 65% 45%;box-shadow:0 0 16px 4px #f1ac5d;animation:candle-flicker .7s alternate infinite; }
 .wish-stars { position:absolute;inset:auto 0 8px;text-align:center;pointer-events:none;color:#e5ac5c;animation:wish-rise 2s infinite; }
@@ -88,7 +85,7 @@
 #luck-reveal[data-revealed] *,.luck-reduced :is(.luck-hub,.lucky-dialog,#luck-reveal) *, .luck-reduced .lucky-host::after { animation:none!important;transition:none!important; }
 .luck-reduced #stamp-dialog :is(.stamp-ink,.stamp-tool,.stamp-bang),.luck-reduced #stamp-dialog .fresh-stamp::after { animation:none!important; }
 .luck-reduced #stamp-dialog .stamp-bang { display:none; }
-@media(max-width:470px) { .luck-hub { padding:10px; } #lucky-cat { width:82px;flex-basis:82px; } .lucky-links .btn { font-size:13px; } }
+@media(max-width:470px) { .luck-hub { padding:10px; } #lucky-hamster { width:82px;flex-basis:82px; } .lucky-links .btn { font-size:13px; } }
 
 .luck-hub {
   border-color:#d9d8c9;
