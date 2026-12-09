@@ -209,11 +209,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <link rel="stylesheet" href="./luck.css">
 </head>
 <body>
-  <header class="shell topbar">
-    <div class="brand">
-      <img class="brand-art" src="./assets/9fc5c1d84bc3495b1d00.png" alt="" width="52" height="52">
-      오늘도 한 장 <span class="version">v8.0</span>
-    </div>
+  <header class="shell topbar dashboard-toolbar">
     <div class="top-actions">
       <button class="btn app-tools-entry" id="open-app-tools" type="button" aria-haspopup="dialog">앱 설치·기록</button>
       <div class="sound-controls">
@@ -236,78 +232,88 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </header>
 
   <main>
-    <div class="hero-wrap home-stage">
-      <img class="hero-art" src="./assets/1174baf06577e8ce2683.jpg" alt="" fetchpriority="high">
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-copy">
-          <p class="eyebrow image-eyebrow"><span class="sr-only">나의 작은 행운 노트</span><span class="subtitle-window" aria-hidden="true"></span></p>
-          <h1 id="page-title"><span class="sr-only">오늘도 한 장</span><span class="wordmark-window" aria-hidden="true"><img class="wordmark-art" src="./assets/f28906f61b6349a9d747.png" alt=""></span></h1>
-          <p class="hero-description">하루 끝, 작은 설렘 하나. 햄스터와 복권점으로!</p>
-          <div class="hero-mascot">
-            <span class="hero-impact" aria-hidden="true">쾅!</span>
-            <img class="hero-hamster" id="mascot-art" src="./assets/98eebe5fd7f9d77a4b9d.png" alt="가방을 든 햄스터가 열린 회사 출입문을 박차고 나오는 모습">
+    <section class="dashboard shell" aria-labelledby="page-title">
+      <div class="dashboard-hero">
+        <img id="mascot-art" src="./assets/pastel-clover-hamster.jpg" alt="네잎클로버를 안고 웃는 파스텔 햄스터" fetchpriority="high" width="1200" height="800">
+        <h1 id="page-title">오늘도 한 장</h1>
+        <p>하루 끝, 햄스터와 함께 작은 행운 한 장.</p>
+      </div>
+      <nav class="dashboard-grid" aria-label="주요 기능">
+        <button class="dashboard-tile" type="button" data-luck-open="wish" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.7 13a4.6 4.6 0 0 1 6.5-6.5l.8.8.8-.8a4.6 4.6 0 0 1 6.5 6.5Z"/></svg>
+          <strong>소원 빌기</strong><span>마음속 작은 소원</span>
+        </button>
+        <button class="dashboard-tile" type="button" data-luck-open="cookie" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13a4 4 0 0 1-4-4 4 4 0 0 1-4-4 8.5 8.5 0 1 0 8 8Z"/><path d="M8 11h.1m3 4h.1m4 1h.1"/></svg>
+          <strong>포춘쿠키</strong><span>따뜻한 응원 한마디</span>
+        </button>
+        <button class="dashboard-tile" id="open-draw" type="button" aria-expanded="false" aria-controls="draw-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4Zm11 2v1m0 4v1"/></svg>
+          <strong>번호 추첨</strong><span>내 방식으로 번호 뽑기</span>
+        </button>
+        <button class="dashboard-tile" type="button" data-luck-open="diary" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h11v18H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 15h13m-6-3-2.5-2.5a1.5 1.5 0 0 1 2.5-1.7 1.5 1.5 0 0 1 2.5 1.7Z"/></svg>
+          <strong>행운 다이어리</strong><span>발권 기록과 하루의 메모</span>
+        </button>
+      </nav>
+    </section>
+    <section class="panel launch dashboard-draw shell" id="draw-panel" aria-labelledby="generate-title" hidden>
+      <div class="launch-title">
+        <img class="launch-art" src="./assets/0a1f72d52083435db28c.png" alt="" width="58" height="58">
+        <div><h2 id="generate-title" tabindex="-1">번호 추첨</h2><p>추출 방식과 발권 방식을 골라 주세요.</p></div>
+      </div>
+      <form id="launch-form">
+        <fieldset class="choices">
+          <legend class="sr-only">추출 방식</legend>
+          <label class="choice">
+            <input type="radio" name="mode" value="weighted" checked>
+            <span class="choice-style"><strong>출현 기록 참고</strong><small>역대 번호 기록으로 조합을 골라요.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="random">
+            <span class="choice-style"><strong>운에 맡기기</strong><small>모든 번호를 같은 확률로 뽑아요.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="selected">
+            <span class="choice-style"><strong>내 번호로 뽑기</strong><small>내가 고른 번호 안에서 조합해요.</small></span>
+          </label>
+        </fieldset>
+        <section class="number-picker" id="number-picker" aria-labelledby="picker-title" hidden>
+          <div class="number-picker-head"><strong id="picker-title">조합에 쓸 번호 선택</strong><span id="selected-count" role="status">0개 선택</span></div>
+          <p id="picker-help">6개 이상 골라주세요. 고른 번호 안에서만 6개씩, 서로 다른 조합을 최대 5장 뽑아요. 번호 6개를 고르면 1장만 나와요.</p>
+          <div class="number-grid" id="number-grid" role="group" aria-label="추첨에 사용할 번호" aria-describedby="picker-help"></div>
+          <div class="picker-tools"><button class="btn" id="select-all-numbers" type="button">전체 선택</button><button class="btn" id="clear-numbers" type="button">선택 지우기</button></div>
+        </section>
+        <fieldset class="issue-options" id="issue-options">
+          <legend>발권 방식</legend>
+          <div class="issue-switch">
+            <label><input type="radio" name="issueMode" value="scene" checked><span>연출 보기</span></label>
+            <label><input type="radio" name="issueMode" value="direct"><span>바로 발권</span></label>
           </div>
-          <section class="panel launch" aria-labelledby="generate-title">
-            <div class="launch-title">
-              <img class="launch-art" src="./assets/0a1f72d52083435db28c.png" alt="" width="58" height="58">
-              <div><h2 id="generate-title">복권점까지 달려볼까요?</h2><p>어떻게 뽑을지 고르면 햄스터가 출발해요.</p></div>
-            </div>
-            <form id="launch-form">
-              <fieldset class="choices">
-                <legend class="sr-only">추출 방식</legend>
-                <label class="choice">
-                  <input type="radio" name="mode" value="weighted" checked>
-                  <span class="choice-style"><strong>출현 기록 참고</strong><small>역대 번호 기록으로 조합을 골라요.</small></span>
-                </label>
-                <label class="choice">
-                  <input type="radio" name="mode" value="random">
-                  <span class="choice-style"><strong>운에 맡기기</strong><small>모든 번호를 같은 확률로 뽑아요.</small></span>
-                </label>
-                <label class="choice">
-                  <input type="radio" name="mode" value="selected">
-                  <span class="choice-style"><strong>내 번호로 뽑기</strong><small>내가 고른 번호 안에서 조합해요.</small></span>
-                </label>
-              </fieldset>
-              <section class="number-picker" id="number-picker" aria-labelledby="picker-title" hidden>
-                <div class="number-picker-head"><strong id="picker-title">조합에 쓸 번호 선택</strong><span id="selected-count" role="status">0개 선택</span></div>
-                <p id="picker-help">6개 이상 골라주세요. 고른 번호 안에서만 6개씩, 서로 다른 조합을 최대 5장 뽑아요. 번호 6개를 고르면 1장만 나와요.</p>
-                <div class="number-grid" id="number-grid" role="group" aria-label="추첨에 사용할 번호" aria-describedby="picker-help"></div>
-                <div class="picker-tools"><button class="btn" id="select-all-numbers" type="button">전체 선택</button><button class="btn" id="clear-numbers" type="button">선택 지우기</button></div>
-              </section>
-              <fieldset class="issue-options" id="issue-options">
-              <legend>발권 방식</legend>
-              <div class="issue-switch">
-                <label><input type="radio" name="issueMode" value="scene" checked><span>연출 보기</span></label>
-                <label><input type="radio" name="issueMode" value="direct"><span>바로 발권</span></label>
-              </div>
-            </fieldset>
-            <button class="btn primary" id="generate" type="button">
-              <span id="generate-label">회사 탈출하고 5장 뽑기</span><span class="primary-arrow" aria-hidden="true">→</span>
-            </button>
-            </form>
-            <div class="launch-links">
-              <button class="btn" id="open-records" type="button">나의 발권 기록 <span id="record-total">0</span></button>
-              <button class="btn" id="open-latest" type="button" disabled>방금 뽑은 티켓</button>
-            </div>
-            <button class="stamp-book-entry" id="open-stamp" type="button" aria-haspopup="dialog">
-              <span class="stamp-book-mini" aria-hidden="true"><span>STAMP</span><b>한 장</b></span>
-              <span class="stamp-book-copy"><strong>나의 구매일 스탬프북</strong><small>구매한 날을 동그란 도장으로 꾹!</small></span>
-              <span class="stamp-book-count" id="stamp-total">0개 도장</span><span class="book-arrow" aria-hidden="true">↗</span>
-            </button>
-            <p class="notice" id="notice" role="status"></p>
-          </section>
-        </div>
-      </section>
-    </div>
+        </fieldset>
+        <button class="btn primary" id="generate" type="button">
+          <span id="generate-label">회사 탈출하고 5장 뽑기</span><span class="primary-arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+      <p class="notice" id="notice" role="status"></p>
+    </section>
+    <section class="dashboard-records shell" aria-label="발권 및 구매 기록">
+      <div class="launch-links">
+        <button class="btn" id="open-records" type="button">나의 발권 기록 <span id="record-total">0</span></button>
+        <button class="btn" id="open-latest" type="button" disabled>방금 뽑은 티켓</button>
+      </div>
+      <button class="stamp-book-entry" id="open-stamp" type="button" aria-haspopup="dialog">
+        <span class="stamp-book-mini" aria-hidden="true"><span>STAMP</span><b>한 장</b></span>
+        <span class="stamp-book-copy"><strong>나의 구매일 스탬프북</strong><small>구매한 날을 동그란 도장으로 꾹!</small></span>
+        <span class="stamp-book-count" id="stamp-total">0개 도장</span><span class="book-arrow" aria-hidden="true">↗</span>
+      </button>
+    </section>
     <section class="luck-hub shell" aria-labelledby="luck-title">
       <div class="lucky-host">
         <button id="lucky-cat" type="button" aria-label="복이에게 인사하기"></button>
         <div><h2 id="luck-title">복이의 작은 쉼터</h2><p id="cat-greeting" role="status">반가워요. 오늘도 작은 쉼표를 남겨요.</p></div>
       </div>
       <div class="lucky-links">
-        <button class="btn" data-luck-open="wish">소원 빌기</button>
-        <button class="btn" data-luck-open="cookie">포춘쿠키</button>
-        <button class="btn" data-luck-open="diary">행운 다이어리</button>
         <button class="btn" data-luck-open="settings">연출 설정</button>
       </div>
     </section>

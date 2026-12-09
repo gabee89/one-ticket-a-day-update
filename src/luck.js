@@ -66,6 +66,16 @@
     </g></svg>`;
   cat.onclick = () => { cue(); pose("wave", 1750); $("cat-greeting").textContent = "안녕하세요! 잠깐 숨을 돌려도 좋아요."; };
   cat.onpointerenter = () => { if (cat.dataset.pose === "idle" || !cat.dataset.pose) pose("stretch", 1600); };
+  const drawPanel = $("draw-panel"), drawControl = $("open-draw");
+  function showDraw(open) {
+    drawPanel.hidden = !open;
+    drawControl.setAttribute("aria-expanded", String(open));
+    if (open) {
+      $("generate-title").focus({ preventScroll: true });
+      drawPanel.scrollIntoView({ behavior: reduced() ? "instant" : "smooth", block: "start" });
+    }
+  }
+  drawControl.onclick = () => showDraw(drawPanel.hidden);
   function node(tag, text, className) {
     const result = document.createElement(tag);
     if (text !== undefined) result.textContent = text;
@@ -109,7 +119,7 @@
     const finish = () => {
       clearTimeout(timer); delete dialog.dataset.praying; figure.dataset.pose = "joy";
       result.textContent = "소중한 마음을 응원해요. (" + pendingWish + ")";
-      actions.replaceChildren(button("번호 뽑기로 돌아가기", () => { dialog.close(); $("generate").focus(); }));
+      actions.replaceChildren(button("번호 뽑기로 돌아가기", () => { dialog.close(); showDraw(true); }));
     };
     const actions = node("div", undefined, "luck-actions");
     actions.append(button("소원 빌기", () => {
@@ -128,7 +138,7 @@
     art.setAttribute("aria-hidden", "true");
     for (const side of ["left", "right"]) {
       const half = node("img", undefined, "cookie-half " + side);
-      half.src = "./assets/fortune-cookie.png"; half.alt = "";
+      half.src = "./assets/pastel-hamster-cookie.png"; half.alt = "";
       art.append(half);
     }
     const sparks = node("div", undefined, "cookie-sparks");
@@ -204,7 +214,7 @@
       preview.dataset.playing = String(animate);
       title.textContent = themes[state.theme] + " 미리보기";
       scene.src = themeImage(state.theme);
-      paintBalls(balls, [3, 11, 19, 26, 34, 42]);
+      paintTheme(stage, balls, [3, 11, 19, 26, 34, 42], animate);
     }
     for (const [value, label] of Object.entries(themes)) {
       const option = node("label", undefined, "theme-option");
@@ -244,8 +254,19 @@
     stage.append(scene, balls);
     return { stage, scene, balls };
   }
-  function paintBalls(container, numbers) {
-    container.replaceChildren(...numbers.map((number, i) => {
+  function paintTheme(stage, balls, numbers, animate = true) {
+    stage.querySelector(".theme-act")?.remove();
+    if (animate && !reduced()) {
+      const action = node("div", undefined, "theme-act");
+      action.setAttribute("aria-hidden", "true");
+      const actor = node("img", undefined, "theme-actor");
+      actor.src = "./assets/pastel-reveal-hamster.png"; actor.alt = "";
+      const paw = node("div", undefined, "theme-paw");
+      const prop = node("span", undefined, "theme-prop");
+      action.append(actor, paw, prop);
+      stage.insertBefore(action, balls);
+    }
+    balls.replaceChildren(...numbers.map((number, i) => {
       const ball = node("span", String(number).padStart(2, "0"));
       ball.style.setProperty("--step", i);
       return ball;
@@ -346,7 +367,7 @@
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
     const draw = () => {
       delete target.dataset.revealed;
-      paintBalls(balls, batch.entries[Number(picker.value)].nums);
+      paintTheme(stage, balls, batch.entries[Number(picker.value)].nums);
     };
     picker.onchange = draw; draw();
     tools.append(picker, button("한 번에 공개", () => { target.dataset.revealed = "true"; }), button("발권 PNG", () => png(batch)));
