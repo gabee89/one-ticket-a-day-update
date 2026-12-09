@@ -659,7 +659,7 @@
       ticketCopy.textContent = count + "장 번호 복사";
       syncTicketStars();
       syncTicketPurchase();
-      ticketCopy.focus();
+      ticketCopy.focus({ preventScroll: announceDraw });
       if (announceDraw) document.dispatchEvent(new CustomEvent("luck:issued", { detail: viewBatch }));
       if (announceDraw) setNotice(count + "장을 뽑았어요." + (viewBatch.mode === "selected" ? " 선택한 번호 안에서 조합했어요." : ""));
     }
@@ -700,11 +700,7 @@
           checkoutActor.dataset.action = "hold";
           byId("checkout-line").textContent = "잘 받았습니다!";
         }, 540),
-        setTimeout(() => {
-          mission.dataset.phase = "celebrate";
-          byId("checkout-line").textContent = "신난 햄스터가 티켓을 꼭 쥐고 폴짝!";
-        }, 700),
-        setTimeout(flyReceipt, 1390)
+        setTimeout(flyReceipt, 880)
       );
     }
 
@@ -733,11 +729,7 @@
       delete mission.dataset.paperLanded;
       ticketView.removeAttribute("aria-hidden");
       checkoutActor.dataset.action = "idle";
-      ticketCards = viewBatch.entries.map((entry, index) => {
-        const card = makeTicket(entry, index);
-        card.style.setProperty("--receipt-order", index);
-        return card;
-      });
+      ticketCards = viewBatch.entries.map(makeTicket);
       paper.replaceChildren();
       ticketList.replaceChildren();
       mission.scrollTop = 0;

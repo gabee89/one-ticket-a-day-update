@@ -229,7 +229,9 @@
   position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;
   background:radial-gradient(ellipse at center,#fff9 5%,transparent 70%),var(--act-bg);
 }
-.theme-actor { position:absolute;object-fit:contain; }
+.theme-actor { position:absolute; }
+.theme-actor img { position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom; }
+.theme-actor .theme-pose-land { opacity:0; }
 .theme-paw { position:absolute;border-radius:52%;box-shadow:inset 0 -2px 2px #b36e3933; }
 [data-theme=cards] .theme-act { --act-bg:#e8f0d9; }
 [data-theme=pouch] .theme-act { --act-bg:#f9e6e5; }
@@ -314,10 +316,32 @@ body:not(.luck-reduced) .theme-stage[data-contact] .theme-balls span:not([data-n
 #luck-reveal[data-revealed] [data-contact=capsule] .theme-balls span::before,
 .luck-reduced [data-contact=capsule] .theme-balls span::before { display:none; }
 #luck-reveal[data-revealed] [data-contact] > .theme-paw,.luck-reduced [data-contact] > .theme-paw { display:none; }
-#luck-reveal:not([data-revealed]):has(.theme-stage[data-contact]) + #ticket-list:not(:focus-within) {
-  animation:show-ticket-stack .25s 2.94s both;
+#luck-reveal:is([data-finale=pending],[data-finale=jumping]) + #ticket-list {
+  visibility:hidden;opacity:0;
 }
-.luck-reduced #luck-reveal + #ticket-list { animation:none!important; }
+#luck-reveal[data-finale=ready] + #ticket-list { animation:show-ticket-stack .22s ease-out both; }
+#luck-reveal[data-finale=pending] .theme-act { animation:none; }
+#luck-reveal[data-finale=jumping] .theme-act { animation:hamster-finale-fade .64s ease-out both; }
+#luck-reveal[data-finale=jumping] .theme-actor { animation:hamster-finale-hop .64s ease-in-out both; }
+#luck-reveal[data-finale=jumping] .theme-actor img:first-child { animation:hamster-rest-pose .64s steps(1,end) both; }
+#luck-reveal[data-finale=jumping] .theme-pose-land { animation:hamster-land-pose .64s steps(1,end) both; }
+#luck-reveal[data-finale=jumping] .theme-actor::before,
+#luck-reveal[data-finale=jumping] .theme-actor::after {
+  content:"";position:absolute;z-index:1;top:38%;width:16px;height:22px;
+  border-radius:52% 52% 47% 47%;box-shadow:inset 0 -2px 3px #b36e3938;
+  background:radial-gradient(ellipse at 48% 26%,#f5b89c 9%,#fee0bd 77%);
+  animation:hamster-air-pose .64s steps(1,end) both;
+}
+#luck-reveal[data-finale=jumping] .theme-actor::before { left:14%;transform:rotate(-31deg); }
+#luck-reveal[data-finale=jumping] .theme-actor::after { right:15%;transform:rotate(31deg); }
+#luck-reveal[data-finale=jumping] .theme-paw,#luck-reveal[data-finale=ready] .theme-paw,
+#luck-reveal[data-finale=ready] .theme-act { display:none; }
+#luck-reveal[data-finale=jumping] .theme-act::after {
+  content:"";position:absolute;z-index:-1;left:50%;bottom:calc(var(--paw-height) - 47px);
+  width:66px;height:12px;border-radius:50%;background:#6b553435;filter:blur(2px);
+  animation:hamster-hop-shadow .64s ease-in-out both;
+}
+.luck-reduced #luck-reveal + #ticket-list { visibility:visible;opacity:1;animation:none!important; }
 @keyframes contact-scene { 0%,87%{opacity:1} 100%{opacity:0;visibility:hidden} }
 @keyframes contact-lean {
   0%,100% { transform:translateX(-58%); }
@@ -372,4 +396,22 @@ body:not(.luck-reduced) .theme-stage[data-contact] .theme-balls span:not([data-n
   79% { transform:translate(5px,-9px) rotate(19deg);opacity:1; }
   100% { transform:translate(8px,-18px) rotate(31deg);opacity:0; }
 }
-@keyframes show-ticket-stack { from { visibility:hidden;opacity:0; } to { visibility:visible;opacity:1; } }
+@keyframes hamster-finale-hop {
+  0%,100% { transform:translateX(-58%); }
+  16% { transform:translate(-58%,4px) scale(1.06,.92); }
+  47% { transform:translate(-58%,-38px) rotate(-4deg) scale(.97,1.04); }
+  74% { transform:translate(-58%,0); }
+  85% { transform:translate(-58%,3px) scale(1.05,.93); }
+}
+@keyframes hamster-finale-fade { 0%,79% { opacity:1; } 100% { opacity:0; } }
+@keyframes hamster-rest-pose { 0%,26% { opacity:1; } 15%,76%,100% { opacity:0; } }
+@keyframes hamster-air-pose { 0%,76% { opacity:0; } 26% { opacity:1; } }
+@keyframes hamster-land-pose { 0%,26% { opacity:0; } 15%,76%,100% { opacity:1; } }
+@keyframes hamster-hop-shadow {
+  0%,100% { transform:translateX(-63%) scale(1);opacity:.85; }
+  47% { transform:translateX(-63%) scale(.66);opacity:.28; }
+}
+@keyframes show-ticket-stack {
+  0% { opacity:0;transform:translateY(8px); }
+  100% { opacity:1;transform:translateY(0); }
+}

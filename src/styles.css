@@ -604,46 +604,18 @@ footer { padding-top:21px; color:#594972; }
   position:absolute; left:55%; top:43%; width:25%; height:20%;
   pointer-events:none;
 }
-.hop-shadow {
-  display:none; position:absolute; z-index:3; left:calc(var(--actor-left) + var(--actor-width) * .24);
-  bottom:calc(var(--actor-bottom) + 4px); width:calc(var(--actor-width) * .53); height:8px;
-  border-radius:50%; background:#68484952; filter:blur(3px); pointer-events:none;
-}
-.mission[data-phase="celebrate"] .checkout-view,
 .mission[data-phase="handoff"] .checkout-view { display:block; }
-.mission[data-phase="celebrate"] .ticket-view { display:none; }
-.mission[data-phase="celebrate"] .checkout-actor[data-action="hold"] { animation:ticket-hop .60s both; }
-.mission[data-phase="celebrate"] .hop-shadow { display:block; animation:ticket-shadow .60s ease-out both; }
 .mission[data-phase="handoff"] .travel-stack { position:absolute; z-index:1; inset:0 0 auto; animation:checkout-out .9s ease both; }
 .mission[data-phase="handoff"] .checkout-actor[data-action="hold"] { transform:translateX(-3px) rotate(-2deg); }
 .mission[data-phase="handoff"] .ticket-view { display:block; }
 .mission[data-phase="handoff"] .ticket-actions { display:flex; visibility:hidden; }
-.mission[data-phase="handoff"] #ticket-list > .ticket:first-child { visibility:hidden; }
-.mission[data-phase="handoff"] #ticket-list > .ticket:nth-child(n+2) { animation:receipt-follow .27s calc(.40s + var(--receipt-order,0) * .075s) ease-out both; }
+.mission[data-phase="handoff"] #ticket-list > .ticket { visibility:hidden; }
 .receipt-overlay { position:absolute; z-index:3; inset:0; overflow:clip; pointer-events:none; }
 .receipt-fly.ticket-list { position:absolute; width:auto; display:grid; grid-template-columns:1fr; margin:0; padding:0; list-style:none; transform-origin:center; }
 .receipt-fly .ticket { width:100%; height:100%; }
-.receipt-fly .ticket-numbers { animation:receipt-ink .64s linear both; }
+.receipt-fly .ticket-numbers,.printer-paper .ticket-numbers { visibility:hidden; }
 .mission[data-paper-landed] .ticket-view { animation:none; }
-@keyframes ticket-hop {
-  0% { transform:translateX(-3px) rotate(-2deg); }
-  17% { transform:translateX(-3px) scale(1.06,.91); }
-  39% { transform:translate(-3px,-26px) rotate(-6deg) scale(.97,1.03); }
-  59% { transform:translate(-3px,-22px) rotate(3deg); }
-  79% { transform:translateX(-3px) scale(1.04,.93); }
-  100% { transform:translateX(-3px) rotate(-2deg); }
-}
-@keyframes ticket-shadow { 0%,100%{opacity:.85;transform:scaleX(1)} 48%{opacity:.29;transform:scaleX(.59)} }
 @keyframes checkout-out { 0%,22%{opacity:1} 75%,100%{opacity:0} }
-@keyframes receipt-follow { from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:none} }
-@keyframes receipt-ink { 0%,35%{opacity:0} 100%{opacity:1} }
-@media(max-width:430px) {
-  @keyframes ticket-hop {
-    0%{transform:translateX(-3px) rotate(-2deg)} 18%{transform:translateX(-3px) scale(1.04,.92)}
-    42%{transform:translate(-3px,-17px) rotate(-6deg)} 57%{transform:translate(-3px,-14px) rotate(3deg)}
-    79%{transform:translateX(-3px) scale(1.035,.94)} 100%{transform:translateX(-3px) rotate(-2deg)}
-  }
-}
 @media(prefers-reduced-motion:reduce) { .mission:not([data-motion="scene"]) .receipt-overlay { display:none; } }
 
 

@@ -15,7 +15,7 @@
   const dialog = $("luck-dialog"), body = $("luck-body"), cat = $("lucky-cat");
   const reduceMedia = matchMedia("(prefers-reduced-motion: reduce)");
   const reduced = () => state.reduced || reduceMedia.matches;
-  let timer, catTimer, pendingWish = "", shownCookie = "";
+  let timer, catTimer, finaleTimer, pendingWish = "", shownCookie = "";
   const dateKey = date => new Intl.DateTimeFormat("sv-SE").format(date);
   let month = dateKey(new Date()).slice(0, 7), calendar = false, day = "";
   function save() {
@@ -26,6 +26,12 @@
     const m = new Date().getMonth();
     document.body.dataset.luckSeason = state.season === "auto" ? (m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn") : state.season;
     document.body.classList.toggle("luck-reduced", reduced());
+    const reveal = $("luck-reveal");
+    if (reduced() && (reveal.dataset.finale === "pending" || reveal.dataset.finale === "jumping")) {
+      clearTimeout(finaleTimer);
+      reveal.dataset.revealed = "true";
+      delete reveal.dataset.finale;
+    }
     $("luck-title").textContent = state.name + "의 작은 쉼터";
     cat.setAttribute("aria-label", state.name + "에게 인사하기");
   }
@@ -34,7 +40,7 @@
     if (canPlaySound() && audioContext?.state === "running") {
       const voice = audioContext.createOscillator(), level = audioContext.createGain();
       const now = audioContext.currentTime;
-      const [from, to, seconds] = { tap:[550,720,.09], wish:[440,660,.45], cookie:[375,190,.16], fortune:[740,1110,.27], ticket:[660,990,.24] }[kind];
+      const [from, to, seconds] = { tap:[550,720,.09], wish:[440,660,.45], cookie:[375,190,.16], fortune:[740,1110,.27] }[kind];
       voice.type = kind === "cookie" ? "triangle" : "sine";
       voice.frequency.setValueAtTime(from, now); voice.frequency.exponentialRampToValueAtTime(to, now + seconds);
       level.gain.setValueAtTime(.09, now); level.gain.exponentialRampToValueAtTime(.001, now + seconds);
@@ -50,7 +56,8 @@
     pouch: { length: .17, tones: [[285,180,.09,36]], noise: [.34,26,.16] },
     crystal: { length: .29, tones: [[1319,1319,.12,17],[1976,1976,.086,23,.024],[2637,2637,.05,26,.05]] },
     sticks: { length: .14, tones: [[460,398,.22,47],[1110,920,.10,86]], noise: [.035,100,.55] },
-    capsule: { length: .14, tones: [[1580,485,.2,72],[570,240,.14,46]], noise: [.12,101,.68] }
+    capsule: { length: .14, tones: [[1580,485,.2,72],[570,240,.14,46]], noise: [.12,101,.68] },
+    celebrate: { length: .32, tones: [[523,523,.12,20],[659,659,.105,22,.045],[784,784,.14,16,.09],[1568,1568,.036,25,.09]] }
   };
   function playRevealSound(theme) {
     if (!canPlaySound() || audioContext?.state !== "running") return;
@@ -296,7 +303,7 @@
     stage.append(scene, balls);
     return { stage, scene, balls };
   }
-  function paintTheme(stage, balls, numbers, theme, animate = true) {
+  function paintTheme(stage, balls, numbers, theme, animate = true, onComplete) {
     stage.querySelector(".theme-act")?.remove();
     stage.querySelector(":scope > .theme-paw")?.remove();
     delete stage.dataset.contact;
@@ -304,8 +311,15 @@
       stage.dataset.contact = theme;
       const action = node("div", undefined, "theme-act");
       action.setAttribute("aria-hidden", "true");
-      const actor = node("img", undefined, "theme-actor");
-      actor.src = "./assets/pastel-reveal-hamster.png"; actor.alt = "";
+      const actor = node("div", undefined, "theme-actor");
+      const rest = node("img");
+      rest.src = "./assets/pastel-reveal-hamster.png"; rest.alt = "";
+      actor.append(rest);
+      if (onComplete) {
+        const landing = node("img", undefined, "theme-pose-land");
+        landing.src = "./assets/pastel-hamster-land.png"; landing.alt = "";
+        actor.append(landing);
+      }
       const paw = node("div", undefined, "theme-paw");
       action.append(actor);
       balls.before(action, paw);
@@ -318,6 +332,7 @@
           if (event.animationName !== "reveal-number-ink" || !ball.isConnected || ball.hasAttribute("data-number-shown")) return;
           ball.dataset.numberShown = "";
           if (ball.closest("dialog")?.open && !ball.closest("[data-revealed]") && !document.hidden && !reduced()) playRevealSound(theme);
+          if (i === numbers.length - 1) onComplete?.();
         });
       }
       return ball;
@@ -410,22 +425,62 @@
     pendingWish = ""; save();
   });
   document.addEventListener("luck:issued", event => {
-    pose("joy", 1750); cue("ticket");
+    pose("joy", 1750); unlockSound();
+    if (state.vibration && navigator.vibrate) navigator.vibrate(24);
     const target = $("luck-reveal"), batch = event.detail;
+    clearTimeout(finaleTimer);
+    delete target.dataset.finale;
     target.replaceChildren(); target.hidden = false; target.dataset.theme = state.theme;
     const { stage, balls } = createThemeStage(state.theme);
     const heading = node("strong", themes[state.theme]), tools = node("div", undefined, "luck-actions");
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
-    const draw = () => {
+    function finish() {
+      clearTimeout(finaleTimer);
+      target.dataset.finale = "ready";
+      if ($("mission").open && !document.hidden) playRevealSound("celebrate");
+    }
+    function jump() {
+      if (target.dataset.finale !== "pending" || !$("mission").open) return;
+      clearTimeout(finaleTimer);
+      if (reduced()) { finish(); return; }
+      target.dataset.finale = "jumping";
+      finaleTimer = setTimeout(finish, 820);
+    }
+    stage.addEventListener("animationend", event => {
+      if (event.animationName === "hamster-finale-hop" && target.dataset.finale === "jumping") finish();
+    });
+    picker.onchange = () => {
+      unlockSound();
+      clearTimeout(finaleTimer);
+      delete target.dataset.finale;
       delete target.dataset.revealed;
       paintTheme(stage, balls, batch.entries[Number(picker.value)].nums, state.theme);
     };
-    picker.onchange = () => { unlockSound(); draw(); };
-    draw();
-    tools.append(picker, button("한 번에 공개", () => { target.dataset.revealed = "true"; }), button("발권 PNG", () => png(batch)));
+    delete target.dataset.revealed;
+    if (reduced()) {
+      paintTheme(stage, balls, batch.entries[0].nums, state.theme, false);
+      finish();
+    } else {
+      target.dataset.finale = "pending";
+      paintTheme(stage, balls, batch.entries[0].nums, state.theme, true, () => {
+        clearTimeout(finaleTimer);
+        finaleTimer = setTimeout(jump, 105);
+      });
+      finaleTimer = setTimeout(jump, 3450);
+    }
+    tools.append(picker, button("한 번에 공개", () => {
+      clearTimeout(finaleTimer);
+      delete target.dataset.finale;
+      target.dataset.revealed = "true";
+    }), button("발권 PNG", () => png(batch)));
     target.append(heading, stage, tools);
   });
-  $("mission").addEventListener("close", () => { $("luck-reveal").hidden = true; pose("idle"); });
+  $("mission").addEventListener("close", () => {
+    clearTimeout(finaleTimer);
+    delete $("luck-reveal").dataset.finale;
+    $("luck-reveal").hidden = true;
+    pose("idle");
+  });
   $("stamp-form").addEventListener("submit", () => {
     if (state.vibration && navigator.vibrate) navigator.vibrate(24);
   });
