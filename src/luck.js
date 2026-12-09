@@ -259,18 +259,14 @@
     stage.querySelector(":scope > .theme-paw")?.remove();
     delete stage.dataset.contact;
     if (animate && !reduced()) {
-      if (theme === "classic" || theme === "cards") stage.dataset.contact = theme;
+      stage.dataset.contact = theme;
       const action = node("div", undefined, "theme-act");
       action.setAttribute("aria-hidden", "true");
       const actor = node("img", undefined, "theme-actor");
       actor.src = "./assets/pastel-reveal-hamster.png"; actor.alt = "";
       const paw = node("div", undefined, "theme-paw");
       action.append(actor);
-      if (stage.dataset.contact) balls.before(action, paw);
-      else {
-        action.append(paw, node("span", undefined, "theme-prop"));
-        balls.before(action);
-      }
+      balls.before(action, paw);
     }
     balls.replaceChildren(...numbers.map((number, i) => {
       const ball = node("span", String(number).padStart(2, "0"));
