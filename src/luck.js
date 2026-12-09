@@ -442,7 +442,7 @@
       if (target.dataset.finale === "jumping" && !reduced()) {
         const burst = node("div", undefined, "landing-sparkles");
         burst.setAttribute("aria-hidden", "true");
-        for (const mark of ["✦", "✧", "✦", "✧", "✦", "✧"]) burst.append(node("span", mark));
+        for (let i = 0; i < 6; i++) burst.append(node("span"));
         stage.append(burst);
       }
       target.dataset.finale = "landed";
