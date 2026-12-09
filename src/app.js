@@ -788,7 +788,7 @@
         return;
       }
       const showScene = issueMode.value === "scene";
-      if (showScene) unlockSound();
+      unlockSound();
       generateButton.disabled = true;
       const weighted = mode.value === "weighted";
       try {

@@ -44,6 +44,45 @@
     }
     if (state.vibration && navigator.vibrate) navigator.vibrate(24);
   }
+  const revealSounds = {
+    classic: { length: .13, tones: [[620,440,.17,42],[1460,1320,.10,77]], noise: [.05,105,.42] },
+    cards: { length: .11, tones: [[850,580,.065,70]], noise: [.21,45,.84] },
+    pouch: { length: .17, tones: [[285,180,.09,36]], noise: [.34,26,.16] },
+    crystal: { length: .29, tones: [[1319,1319,.12,17],[1976,1976,.086,23,.024],[2637,2637,.05,26,.05]] },
+    sticks: { length: .14, tones: [[460,398,.22,47],[1110,920,.10,86]], noise: [.035,100,.55] },
+    capsule: { length: .14, tones: [[1580,485,.2,72],[570,240,.14,46]], noise: [.12,101,.68] }
+  };
+  function playRevealSound(theme) {
+    if (!canPlaySound() || audioContext?.state !== "running") return;
+    const key = "reveal-" + theme;
+    if (!soundBuffers.has(key)) {
+      const { length, tones, noise } = revealSounds[theme];
+      const rate = audioContext.sampleRate;
+      const buffer = audioContext.createBuffer(1, Math.ceil(length * rate), rate);
+      const samples = buffer.getChannelData(0);
+      let filtered = 0;
+      let seed = 73;
+      for (let i = 0; i < samples.length; i++) {
+        const time = i / rate;
+        let value = 0;
+        for (const [start, end, level, decay, offset = 0] of tones) {
+          const elapsed = time - offset;
+          if (elapsed < 0) continue;
+          const cycles = elapsed * (start + (end - start) * elapsed / (2 * length));
+          value += Math.sin(2 * Math.PI * cycles) * level * Math.exp(-decay * elapsed) * Math.min(1, elapsed / .002);
+        }
+        if (noise) {
+          const [level, decay, smoothing] = noise;
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          filtered += (seed / 2147483648 - 1 - filtered) * smoothing;
+          value += filtered * level * Math.exp(-decay * time) * Math.min(1, time / .003);
+        }
+        samples[i] = value * Math.min(1, (length - time) / .018);
+      }
+      soundBuffers.set(key, buffer);
+    }
+    playEffect(key);
+  }
   function pose(name, duration) {
     clearTimeout(catTimer);
     cat.dataset.pose = name;
@@ -205,7 +244,10 @@
     const preview = node("div", undefined, "settings-preview");
     const { stage, scene, balls } = createThemeStage();
     const title = node("strong");
-    const replay = button("연출 재생", () => showPreview(true));
+    const replay = button("연출 재생", () => {
+      unlockSound();
+      showPreview(true);
+    });
     const previewTop = node("div", undefined, "preview-top");
     previewTop.append(title, replay);
     preview.append(previewTop, stage);
@@ -271,6 +313,13 @@
     balls.replaceChildren(...numbers.map((number, i) => {
       const ball = node("span", String(number).padStart(2, "0"));
       ball.style.setProperty("--step", i);
+      if (stage.dataset.contact) {
+        ball.addEventListener("animationend", event => {
+          if (event.animationName !== "reveal-number-ink" || !ball.isConnected || ball.hasAttribute("data-number-shown")) return;
+          ball.dataset.numberShown = "";
+          if (ball.closest("dialog")?.open && !ball.closest("[data-revealed]") && !document.hidden && !reduced()) playRevealSound(theme);
+        });
+      }
       return ball;
     }));
   }
@@ -371,7 +420,8 @@
       delete target.dataset.revealed;
       paintTheme(stage, balls, batch.entries[Number(picker.value)].nums, state.theme);
     };
-    picker.onchange = draw; draw();
+    picker.onchange = () => { unlockSound(); draw(); };
+    draw();
     tools.append(picker, button("한 번에 공개", () => { target.dataset.revealed = "true"; }), button("발권 PNG", () => png(batch)));
     target.append(heading, stage, tools);
   });
