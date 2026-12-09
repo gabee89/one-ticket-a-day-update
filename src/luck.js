@@ -1,0 +1,271 @@
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const key = "today-ticket.luck.v1";
+  const defaults = { name: "복이", theme: "classic", season: "auto", reduced: false, vibration: false, notes: {}, cards: [] };
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
+  const state = { ...defaults, ...saved };
+  const themes = { classic: "클래식 추첨기", cards: "행운의 카드", pouch: "복주머니", crystal: "신비의 수정구슬", sticks: "행운의 나무통", capsule: "캡슐 추첨기" };
+  const seasons = { auto: "자동", spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
+  const wishes = ["가족의 건강", "소소한 행복", "경제적 안정", "좋은 인연", "직장 및 사업의 성공"];
+  const starts = ["오늘의 나에게", "바쁜 하루 끝에", "작은 용기가 필요한 순간에", "잠깐 쉬어가는 지금", "마음 둘 곳이 필요한 날에", "따뜻한 차 한 잔과 함께", "익숙한 길을 걷는 오늘", "스스로를 돌아보는 시간에", "천천히 숨을 고르는 순간에", "평범했던 하루에도"];
+  const endings = ["고생했다는 말을 건네 보세요.", "기분 좋은 기억을 하나 남겨 봐요.", "작은 기쁨 하나면 충분해요.", "다음 일은 잠시 미뤄도 괜찮아요.", "자기만의 속도를 잊지 마세요.", "편안한 숨을 한 번 쉬어 보세요.", "마음에 남은 좋은 말을 떠올려 봐요.", "가까운 사람에게 안부를 전해 봐요.", "조금 더 다정해져도 괜찮아요.", "당신의 노력을 응원합니다.", "따뜻한 순간이 곁에 머물기를 바라요."];
+  const messages = starts.flatMap(start => endings.map(end => start + " " + end));
+  const dialog = $("luck-dialog"), body = $("luck-body"), cat = $("lucky-cat");
+  const reduceMedia = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = () => state.reduced || reduceMedia.matches;
+  let timer, catTimer, pendingWish = "", shownCookie = "";
+  const dateKey = date => new Intl.DateTimeFormat("sv-SE").format(date);
+  let month = dateKey(new Date()).slice(0, 7), calendar = false, day = "";
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify(state)); return true; }
+    catch { if (dialog.open) $("luck-dialog-title").textContent = "이 창에서만 보관돼요"; return false; }
+  }
+  function apply() {
+    const m = new Date().getMonth();
+    document.body.dataset.luckSeason = state.season === "auto" ? (m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn") : state.season;
+    document.body.classList.toggle("luck-reduced", reduced());
+    $("luck-title").textContent = state.name + "의 작은 쉼터";
+    cat.setAttribute("aria-label", state.name + "에게 인사하기");
+  }
+  function cue(kind = "tap") {
+    unlockSound();
+    if (canPlaySound() && audioContext?.state === "running") {
+      const voice = audioContext.createOscillator(), level = audioContext.createGain();
+      const now = audioContext.currentTime;
+      const [from, to, seconds] = { tap:[550,720,.09], wish:[440,660,.45], cookie:[375,190,.16], ticket:[660,990,.24] }[kind];
+      voice.type = kind === "cookie" ? "triangle" : "sine";
+      voice.frequency.setValueAtTime(from, now); voice.frequency.exponentialRampToValueAtTime(to, now + seconds);
+      level.gain.setValueAtTime(.09, now); level.gain.exponentialRampToValueAtTime(.001, now + seconds);
+      voice.connect(level); level.connect(audioOutput);
+      voice.onended = () => { voice.disconnect(); level.disconnect(); };
+      voice.start(now); voice.stop(now + seconds);
+    }
+    if (state.vibration && navigator.vibrate) navigator.vibrate(24);
+  }
+  function pose(name, duration) {
+    clearTimeout(catTimer);
+    cat.dataset.pose = name;
+    if (duration) catTimer = setTimeout(() => pose("idle"), duration);
+  }
+  cat.innerHTML = `<svg viewBox="0 0 160 145" aria-hidden="true">
+    <path class="cat-tail" d="M104 111q43 11 37-28" fill="none" stroke="#d28f76" stroke-width="15" stroke-linecap="round"/>
+    <g class="cat-body" stroke="#855f63" stroke-width="2.5" stroke-linejoin="round">
+    <ellipse cx="77" cy="106" rx="35" ry="28" fill="#f9dfc8"/>
+    <path d="M33 61Q23 0 59 27Q79 20 96 28Q132 2 122 65Q129 94 82 100Q31 99 33 61Z" fill="#fae1c9"/>
+    <path d="M38 47l-1-21 17 13m48 1 15-14-1 23" fill="#e6a4a6" stroke="none"/>
+    <g class="cat-eyes" fill="#634551" stroke="none"><ellipse cx="61" cy="64" rx="3.5" ry="5"/><ellipse cx="97" cy="64" rx="3.5" ry="5"/></g>
+    <path class="cat-closed" d="M55 65q6 5 12 0m24 0q6 5 12 0" fill="none" stroke-linecap="round"/>
+    <path d="M76 73l4 2 4-2m-4 2q-4 11-11 4m11-4q4 11 11 4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="76" rx="7" ry="4" fill="#efb0aa" stroke="none"/><ellipse cx="108" cy="76" rx="7" ry="4" fill="#efb0aa" stroke="none"/>
+    <path class="cat-scarf" d="M49 97q30 12 58 0l-6 13-13 1 6 21-14-3-6-18-22-3Z" fill="#ab8ab7"/>
+    <path d="M79 110q-16-7-9-13 7-2 9 7 0-15 8-10 5 6-3 11 15-6 15 1-2 7-14 5 5 9-3 11-6-2-3-12Z" fill="#7fa483" stroke="#58755f"/>
+    <ellipse class="cat-paw left" cx="55" cy="111" rx="10" ry="8" fill="#fae1c9"/>
+    <ellipse class="cat-paw right" cx="102" cy="111" rx="10" ry="8" fill="#fae1c9"/>
+    </g></svg>`;
+  cat.onclick = () => { cue(); pose("wave", 1750); $("cat-greeting").textContent = "안녕하세요! 잠깐 숨을 돌려도 좋아요."; };
+  cat.onpointerenter = () => { if (cat.dataset.pose === "idle" || !cat.dataset.pose) pose("stretch", 1600); };
+  function node(tag, text, className) {
+    const result = document.createElement(tag);
+    if (text !== undefined) result.textContent = text;
+    if (className) result.className = className;
+    return result;
+  }
+  function button(text, action) {
+    const result = node("button", text, "btn");
+    result.type = "button"; result.onclick = action;
+    return result;
+  }
+  function select(values, current, label) {
+    const result = node("select");
+    result.setAttribute("aria-label", label);
+    for (const [value, text] of Object.entries(values)) {
+      const option = node("option", text); option.value = value; result.append(option);
+    }
+    result.value = current;
+    return result;
+  }
+  function open(kind) {
+    clearTimeout(timer);
+    dialog.dataset.content = kind;
+    delete dialog.dataset.praying;
+    $("luck-dialog-title").textContent = { wish: "소원 빌기", cookie: "포춘쿠키", diary: "행운 다이어리", settings: "연출 설정" }[kind];
+    body.replaceChildren();
+    ({ wish: drawWish, cookie: drawCookie, diary: drawDiary, settings: drawSettings })[kind]();
+    if (!dialog.open) dialog.showModal();
+  }
+  document.querySelectorAll("[data-luck-open]").forEach(control => control.onclick = () => { cue(); open(control.dataset.luckOpen); });
+  dialog.addEventListener("close", () => { clearTimeout(timer); delete dialog.dataset.praying; });
+  function drawWish() {
+    const picker = select(Object.fromEntries([...wishes, "직접 입력"].map(x => [x, x])), wishes[0], "소원 선택");
+    const custom = node("input"); custom.placeholder = "소원을 적어 주세요"; custom.setAttribute("aria-label", custom.placeholder); custom.maxLength = 100; custom.hidden = true;
+    picker.onchange = () => { custom.hidden = picker.value !== "직접 입력"; };
+    const stage = node("div", undefined, "wish-stage");
+    const figure = cat.firstElementChild.cloneNode(true); figure.dataset.pose = "pray";
+    stage.append(figure, node("span", "", "candle"), node("div", "✦　✧　✦　✧", "wish-stars"));
+    stage.hidden = true;
+    const result = node("p"); result.setAttribute("role", "status");
+    const finish = () => {
+      clearTimeout(timer); delete dialog.dataset.praying; figure.dataset.pose = "joy";
+      result.textContent = "소중한 마음을 응원해요. (" + pendingWish + ")";
+      actions.replaceChildren(button("번호 뽑기로 돌아가기", () => { dialog.close(); $("generate").focus(); }));
+    };
+    const actions = node("div", undefined, "luck-actions");
+    actions.append(button("소원 빌기", () => {
+      const wish = custom.hidden ? picker.value : custom.value.trim();
+      if (!wish) { custom.focus(); return; }
+      pendingWish = wish; picker.disabled = true; custom.disabled = true; stage.hidden = false; cue("wish");
+      actions.replaceChildren(button("바로 마치기", finish));
+      if (reduced()) return finish();
+      dialog.dataset.praying = "true"; timer = setTimeout(finish, 3000);
+    }));
+    body.append(node("p", "소원은 번호 뽑기와 별개의 마음 기록이에요."), picker, custom, stage, result, actions);
+  }
+  function drawCookie() {
+    const cookie = button("쿠키 열기", () => {
+      if (shownCookie) return;
+      shownCookie = messages[Math.floor(Math.random() * messages.length)];
+      cookie.classList.add("cracked"); cookie.disabled = true; cue("cookie");
+      if (reduced()) reveal(); else timer = setTimeout(reveal, 390);
+    });
+    cookie.classList.add("fortune-cookie");
+    const card = node("blockquote", undefined, "fortune-card");
+    const actions = node("div", undefined, "luck-actions");
+    const status = node("p"); status.setAttribute("role", "status");
+    function reveal() {
+      card.textContent = shownCookie; card.hidden = false; cookie.hidden = true;
+      actions.replaceChildren(button("메시지 저장", () => {
+        if (!state.cards.includes(shownCookie)) state.cards.push(shownCookie);
+        status.textContent = save() ? "메시지를 보관했어요." : "이 창에 메시지를 보관했어요.";
+      }), button("다른 쿠키 열기", () => { shownCookie = ""; open("cookie"); }));
+    }
+    const history = node("details"); history.append(node("summary", "저장한 메시지 (" + state.cards.length + ")"));
+    const list = node("ul"); state.cards.forEach(text => list.append(node("li", text))); history.append(list);
+    card.hidden = true;
+    body.append(cookie, card, actions, status, history);
+    if (shownCookie) reveal();
+  }
+  function drawSettings() {
+    const name = node("input"); name.value = state.name; name.maxLength = 12; name.setAttribute("aria-label", "고양이 이름");
+    name.onchange = () => { state.name = name.value.trim() || defaults.name; name.value = state.name; save(); apply(); };
+    const theme = select(themes, state.theme, "번호 공개 테마"), season = select(seasons, state.season, "계절");
+    theme.onchange = () => { state.theme = theme.value; save(); };
+    season.onchange = () => { state.season = season.value; save(); apply(); };
+    body.append(node("p", "번호 공개 테마는 이미 뽑힌 번호를 보여주는 방식만 바꿔요."), field("고양이 이름", name), field("번호 공개 테마", theme), field("계절", season));
+    for (const [key, label] of [["reduced", "애니메이션 줄이기"], ["vibration", "짧은 진동 사용"]]) {
+      const input = node("input"); input.type = "checkbox"; input.checked = state[key];
+      input.onchange = () => { state[key] = input.checked; save(); apply(); };
+      body.append(field(label, input));
+    }
+  }
+  function field(label, control) {
+    const item = node("label", undefined, "luck-field"); item.append(node("span", label), control);
+    return item;
+  }
+  function png(batch, theme = state.theme) {
+    const canvas = node("canvas"); canvas.width = 1440; canvas.height = 315 + batch.entries.length * 110;
+    const ctx = canvas.getContext("2d");
+    const tint = { classic:"#e8eee2", cards:"#e2ecdd", pouch:"#f5dce6", crystal:"#dfe5fb", sticks:"#f2dfc5", capsule:"#d6eee8" }[theme] || "#e8eee2";
+    ctx.fillStyle = "#fff8ea"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#50355d"; ctx.font = "bold 65px sans-serif"; ctx.fillText("오늘도 한 장", 78, 110);
+    ctx.font = "34px sans-serif"; ctx.fillText(dateKey(new Date(batch.at)) + " · " + (themes[theme] || "번호 기록") + " · 모의 발권", 78, 178);
+    const purchase = archive.stamps.find(item => item.batchId === batch.id);
+    ctx.font = "26px sans-serif"; ctx.fillText(purchase ? "구매일 " + purchase.date : "구매일 미기록", 78, 226);
+    batch.entries.forEach((entry, index) => {
+      ctx.fillStyle = tint; ctx.fillRect(78, 272 + index * 110, 1284, 91);
+      ctx.fillStyle = "#382f41"; ctx.font = "bold 49px monospace";
+      ctx.fillText(String.fromCharCode(65 + index) + "    " + entry.nums.map(n => String(n).padStart(2, "0")).join("    "), 112, 332 + index * 110);
+    });
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob), link = node("a"); link.href = url;
+      link.download = "오늘도한장-" + dateKey(new Date(batch.at)) + ".png"; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }, "image/png");
+  }
+  function drawDiary() {
+    const batches = archive.batches.filter(batch => dateKey(new Date(batch.at)).startsWith(month));
+    const monthInput = node("input"); monthInput.type = "month"; monthInput.value = month; monthInput.setAttribute("aria-label", "조회할 달");
+    monthInput.onchange = () => { if (monthInput.value) { month = monthInput.value; day = ""; open("diary"); } };
+    body.append(monthInput, button(calendar ? "목록 보기" : "달력 보기", () => { calendar = !calendar; day = ""; open("diary"); }));
+    if (calendar) {
+      const grid = node("div", undefined, "luck-calendar");
+      const [year, m] = month.split("-").map(Number);
+      for (const letter of "일월화수목금토") grid.append(node("span", letter));
+      for (let i = 0; i < new Date(year, m - 1, 1).getDay(); i++) grid.append(node("span"));
+      for (let i = 1; i <= new Date(year, m, 0).getDate(); i++) {
+        const date = month + "-" + String(i).padStart(2, "0");
+        const entry = button(String(i), () => { day = date; open("diary"); });
+        entry.disabled = !batches.some(batch => dateKey(new Date(batch.at)) === date);
+        entry.setAttribute("aria-pressed", String(day === date)); grid.append(entry);
+      }
+      body.append(grid);
+    }
+    const selected = batches.filter(batch => !day || dateKey(new Date(batch.at)) === day);
+    if (!selected.length) body.append(node("p", "이 기간에 발권 기록이 없어요."));
+    for (const batch of selected) {
+      const note = state.notes[batch.id] || {};
+      const details = node("details", undefined, "diary-entry");
+      const date = dateKey(new Date(batch.at));
+      const stamp = archive.stamps.find(item => item.batchId === batch.id);
+      details.append(node("summary", date + " · " + new Date(batch.at).toLocaleTimeString("ko-KR") + " · " + batch.entries.length + "장"),
+        node("p", "구매일: " + (stamp?.date || "스탬프북에서 직접 기록") + " / 테마: " + (themes[note.theme] || "기록 없음")));
+      for (const entry of batch.entries) details.append(node("p", entry.nums.join(" · "), "diary-numbers"));
+      const form = node("form", undefined, "diary-form");
+      const controls = ["wish", "mood", "memo"].map((key, i) => {
+        const input = node(i === 2 ? "textarea" : "input"); input.value = note[key] || ""; input.maxLength = i === 2 ? 500 : 100;
+        form.append(field(["오늘의 소원", "오늘의 기분", "개인 메모"][i], input)); return input;
+      });
+      const status = node("p"); status.setAttribute("role", "status");
+      form.append(button("저장", () => {
+        state.notes[batch.id] = { ...note, wish: controls[0].value.trim(), mood: controls[1].value.trim(), memo: controls[2].value.trim() };
+        status.textContent = save() ? "저장했어요." : "이 창에만 저장했어요.";
+      }), button("메모 삭제", () => {
+        if (!confirm("이 티켓에 적은 소원, 기분, 메모를 지울까요?")) return;
+        state.notes[batch.id] = { theme: note.theme }; controls.forEach(input => { input.value = ""; }); save(); status.textContent = "메모를 지웠어요.";
+      }), button("발권 PNG", () => png(batch, note.theme)), status);
+      form.append(button("발권 기록 삭제", async () => {
+        if (!confirm("이 발권 묶음을 지울까요? 구매일 도장은 남겨요.")) return;
+        await changeArchive(data => {
+          data.batches = data.batches.filter(item => item.id !== batch.id);
+          data.stamps = data.stamps.map(stamp => stamp.batchId === batch.id ? { ...stamp, batchId: null } : stamp);
+        });
+        delete state.notes[batch.id]; save(); syncArchive(); open("diary");
+      }));
+      form.onsubmit = event => event.preventDefault();
+      details.append(form); body.append(details);
+    }
+  }
+  document.addEventListener("luck:drawing", event => {
+    pose("watch", 15000); $("luck-reveal").hidden = true;
+    const record = state.notes[event.detail.id] || {};
+    state.notes[event.detail.id] = { ...record, theme: state.theme, wish: pendingWish };
+    pendingWish = ""; save();
+  });
+  document.addEventListener("luck:issued", event => {
+    pose("joy", 1750); cue("ticket");
+    const target = $("luck-reveal"), batch = event.detail;
+    target.replaceChildren(); target.hidden = false; target.dataset.theme = state.theme;
+    const stage = node("div", undefined, "theme-stage"), balls = node("div", undefined, "theme-balls");
+    const heading = node("strong", themes[state.theme]), tools = node("div", undefined, "luck-actions");
+    const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
+    const draw = () => {
+      delete target.dataset.revealed;
+      balls.replaceChildren(...batch.entries[Number(picker.value)].nums.map((number, i) => {
+        const ball = node("span", String(number).padStart(2, "0"));
+        ball.style.setProperty("--step", i); return ball;
+      }));
+    };
+    picker.onchange = draw; draw();
+    tools.append(picker, button("한 번에 공개", () => { target.dataset.revealed = "true"; }), button("발권 PNG", () => png(batch)));
+    stage.append(balls); target.append(heading, stage, tools);
+  });
+  $("mission").addEventListener("close", () => { $("luck-reveal").hidden = true; pose("idle"); });
+  $("stamp-form").addEventListener("submit", () => {
+    if (state.vibration && navigator.vibrate) navigator.vibrate(24);
+  });
+  reduceMedia.addEventListener("change", apply);
+  setInterval(() => { if (!dialog.open && !$("mission").open && cat.dataset.pose === "idle") pose("sleep", 2300); }, 29000);
+  apply(); pose("idle");
+})();

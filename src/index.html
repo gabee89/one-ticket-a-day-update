@@ -206,6 +206,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="./luck.css">
 </head>
 <body>
   <header class="shell topbar">
@@ -298,6 +299,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
       </section>
     </div>
+    <section class="luck-hub shell" aria-labelledby="luck-title">
+      <div class="lucky-host">
+        <button id="lucky-cat" type="button" aria-label="복이에게 인사하기"></button>
+        <div><h2 id="luck-title">복이의 작은 쉼터</h2><p id="cat-greeting" role="status">반가워요. 오늘도 작은 쉼표를 남겨요.</p></div>
+      </div>
+      <div class="lucky-links">
+        <button class="btn" data-luck-open="wish">소원 빌기</button>
+        <button class="btn" data-luck-open="cookie">포춘쿠키</button>
+        <button class="btn" data-luck-open="diary">행운 다이어리</button>
+        <button class="btn" data-luck-open="settings">연출 설정</button>
+      </div>
+    </section>
   </main>
 
   <footer class="shell">
@@ -414,6 +427,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     </div>
     <section class="ticket-view" id="ticket-view" aria-label="발권 결과">
+      <section id="luck-reveal" aria-label="번호 공개 연출" hidden></section>
       <ol class="ticket-list" id="ticket-list"></ol>
       <p class="ticket-purchase" id="ticket-purchase"></p>
       <p class="ticket-status" id="ticket-status" role="status"></p>
@@ -442,7 +456,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
   </dialog>
 
+  <dialog class="mission lucky-dialog" id="luck-dialog" aria-labelledby="luck-dialog-title">
+    <header class="mission-top"><h2 id="luck-dialog-title">복이의 작은 쉼터</h2><form method="dialog"><button class="btn">닫기</button></form></header>
+    <div id="luck-body"></div>
+  </dialog>
   <script src="./app.js" defer></script>
+  <script src="./luck.js" defer></script>
 <script src="./pwa.js" defer></script>
 </body>
 </html>

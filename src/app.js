@@ -660,6 +660,7 @@
       syncTicketStars();
       syncTicketPurchase();
       ticketCopy.focus();
+      if (announceDraw) document.dispatchEvent(new CustomEvent("luck:issued", { detail: viewBatch }));
       if (announceDraw) setNotice(count + "장을 뽑았어요." + (viewBatch.mode === "selected" ? " 선택한 번호 안에서 조합했어요." : ""));
     }
 
@@ -745,6 +746,8 @@
     }
 
     function startMission(showScene) {
+      document.dispatchEvent(new CustomEvent("luck:drawing", { detail: viewBatch }));
+      showScene = showScene && !document.body.classList.contains("luck-reduced");
       prepareMission();
       delete mission.dataset.archiveView;
       mission.dataset.motion = showScene ? "scene" : "reduced";
@@ -1121,4 +1124,3 @@
 
     restoreIssueMode();
     syncArchive();
-  
