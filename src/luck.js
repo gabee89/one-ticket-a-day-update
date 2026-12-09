@@ -7,6 +7,22 @@
   try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
   const state = { ...defaults, ...saved };
   const themes = { classic: "클래식 추첨기", cards: "행운의 카드", pouch: "복주머니", crystal: "신비의 수정구슬", sticks: "행운의 나무통", capsule: "캡슐 추첨기" };
+  const ticketArt = {
+    classic: { paper:"#f1f5e7", edge:"#c7d6b6", colors:["#d6a649","#87ae9a","#b5ca87"],
+      shape:"M0 -5 A5 5 0 1 1 0 5 A5 5 0 1 1 0 -5 Z" },
+    cards: { paper:"#eaf5e9", edge:"#b8d6be", colors:["#74a77e","#b6cb8f","#dbb566"],
+      shape:"M-3 -6 H3 Q4 -6 4 -5 V5 Q4 6 3 6 H-3 Q-4 6 -4 5 V-5 Q-4 -6 -3 -6 Z", turns:[-24,0,24] },
+    pouch: { paper:"#fff0f1", edge:"#edc4d1", colors:["#d789a9","#ecb0b9","#e7a397"],
+      shape:"M-5 0 Q-5 -5 5 -5 Q5 4 0 5 Q-5 6 -5 0 Z", turns:[-25,0,65] },
+    crystal: { paper:"#f3edff", edge:"#d9caee", colors:["#a385ce","#c2ade3","#b59ad9"],
+      shape:"M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" },
+    sticks: { paper:"#fff3df", edge:"#e8cfa4", colors:["#c89557","#e4b579","#b5844d"],
+      shape:"M-2 -5 Q-2 -7 0 -7 Q2 -7 2 -5 V5 Q2 7 0 7 Q-2 7 -2 5 Z", turns:[-19,2,20] },
+    capsule: { paper:"#eaf8f6", edge:"#c0ded8", colors:["#dd99bc","#8dbdb1","#b5a2d8"],
+      shape:"M-3 -4 H3 Q4 -4 4 -3 V3 Q4 4 3 4 H-3 Q-4 4 -4 3 V-3 Q-4 -4 -3 -4 Z",
+      center:"M-5 -5 L6 0 L-2 5 Z", turns:[-23,14,32] }
+  };
+  const ticketStrip = "#fffefa", ticketInk = "#2d2535";
   const seasons = { auto: "자동", spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
   const wishes = ["가족의 건강", "소소한 행복", "경제적 안정", "좋은 인연", "직장 및 사업의 성공"];
   const starts = ["오늘의 나에게", "바쁜 하루 끝에", "작은 용기가 필요한 순간에", "잠깐 쉬어가는 지금", "마음 둘 곳이 필요한 날에", "따뜻한 차 한 잔과 함께", "익숙한 길을 걷는 오늘", "스스로를 돌아보는 시간에", "천천히 숨을 고르는 순간에", "평범했던 하루에도"];
@@ -345,19 +361,55 @@
     const item = node("label", undefined, "luck-field"); item.append(node("span", label), control);
     return item;
   }
-  function png(batch, theme = state.theme) {
-    const canvas = node("canvas"); canvas.width = 1440; canvas.height = 315 + batch.entries.length * 110;
+  function drawTicketArt(ctx, art, x, y, scale) {
+    const shape = new Path2D(art.shape);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    art.colors.forEach((color, i) => {
+      ctx.save();
+      ctx.translate(8 + i * 12, 8.5);
+      ctx.rotate((art.turns?.[i] || 0) * Math.PI / 180);
+      if (i === 1) ctx.scale(1.17, 1.17);
+      ctx.fillStyle = color;
+      ctx.fill(i === 1 && art.center ? new Path2D(art.center) : shape);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+  function ticketBox(ctx, x, y, width, height, radius, fill, edge) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, radius);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke();
+  }
+  function png(batch, theme) {
+    const art = Object.hasOwn(ticketArt, theme) ? ticketArt[theme] : null;
+    const paper = art?.paper || "#fffdf7";
+    const edge = art?.edge || "#e6d9df";
+    const canvas = node("canvas"); canvas.width = 1440; canvas.height = 320 + batch.entries.length * 218;
     const ctx = canvas.getContext("2d");
-    const tint = { classic:"#e8eee2", cards:"#e2ecdd", pouch:"#f5dce6", crystal:"#dfe5fb", sticks:"#f2dfc5", capsule:"#d6eee8" }[theme] || "#e8eee2";
     ctx.fillStyle = "#fff8ea"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#50355d"; ctx.font = "bold 65px sans-serif"; ctx.fillText("오늘도 한 장", 78, 110);
     ctx.font = "34px sans-serif"; ctx.fillText(dateKey(new Date(batch.at)) + " · " + (themes[theme] || "번호 기록") + " · 모의 발권", 78, 178);
     const purchase = archive.stamps.find(item => item.batchId === batch.id);
     ctx.font = "26px sans-serif"; ctx.fillText(purchase ? "구매일 " + purchase.date : "구매일 미기록", 78, 226);
     batch.entries.forEach((entry, index) => {
-      ctx.fillStyle = tint; ctx.fillRect(78, 272 + index * 110, 1284, 91);
-      ctx.fillStyle = "#382f41"; ctx.font = "bold 49px monospace";
-      ctx.fillText(String.fromCharCode(65 + index) + "    " + entry.nums.map(n => String(n).padStart(2, "0")).join("    "), 112, 332 + index * 110);
+      const top = 270 + index * 218;
+      ticketBox(ctx, 78, top, 1284, 198, 26, paper, edge);
+      ctx.fillStyle = ticketInk; ctx.font = "bold 31px sans-serif";
+      ctx.fillText("로또 6/45", 112, top + 45);
+      ctx.textAlign = "right";
+      ctx.fillText(String.fromCharCode(65 + index) + " 게임", 1328, top + 45);
+      if (art) drawTicketArt(ctx, art, 665, top + 16, 2.75);
+      ticketBox(ctx, 111, top + 63, 1218, 83, 15, ticketStrip, edge);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = ticketInk; ctx.font = "bold 61px monospace";
+      entry.nums.forEach((number, i) => ctx.fillText(String(number).padStart(2, "0"), 111 + 203 * (i + .5), top + 108));
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.font = "24px sans-serif"; ctx.fillText("모의 발권", 112, top + 180);
+      ctx.textAlign = "right"; ctx.fillText("₩1,000", 1328, top + 180);
+      ctx.textAlign = "left";
     });
     canvas.toBlob(blob => {
       if (!blob) return;
@@ -432,13 +484,19 @@
     const savedTheme = state.notes[batch.id]?.theme;
     const theme = Object.hasOwn(themes, savedTheme) ? savedTheme : (announceDraw ? state.theme : "");
     const tickets = $("ticket-list");
-    if (Object.hasOwn(themes, theme)) {
+    if (Object.hasOwn(ticketArt, theme)) {
+      const design = ticketArt[theme];
       tickets.dataset.ticketTheme = theme;
+      tickets.style.setProperty("--ticket-paper", design.paper);
+      tickets.style.setProperty("--ticket-edge", design.edge);
+      tickets.style.setProperty("--ticket-strip", ticketStrip);
+      tickets.style.setProperty("--ticket-ink", ticketInk);
       for (const head of tickets.querySelectorAll(".ticket-head")) {
         if (head.querySelector(".ticket-ornament")) continue;
-        const art = node("span", undefined, "ticket-ornament");
+        const art = node("canvas", undefined, "ticket-ornament");
         art.setAttribute("aria-hidden", "true");
-        art.append(node("i"), node("i"), node("i"));
+        art.width = 120; art.height = 51;
+        drawTicketArt(art.getContext("2d"), design, 0, 0, 3);
         head.insertBefore(art, head.lastElementChild);
       }
     } else {
