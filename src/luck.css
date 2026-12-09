@@ -32,7 +32,7 @@
 @keyframes cat-stretch { 45%{transform:scale(1.08,.9)} }
 @keyframes season-drift { 50%{transform:translate(15px,12px) rotate(28deg)} }
 .lucky-dialog { width:min(540px,calc(100% - 24px)); }
-#luck-body { display:grid;gap:10px;padding:16px; }
+#luck-body { display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:16px; }
 #luck-body :is(input:not([type=radio],[type=checkbox]),select,textarea),#luck-reveal select { min-height:40px;border:1px solid #d1c1dc;border-radius:9px;padding:7px;color:#473352;background:#fffafd;font:inherit; }
 .luck-field { display:grid;gap:4px;color:#4b3657; }
 .luck-field:has(input[type=checkbox]) { display:flex;justify-content:space-between; }
@@ -54,34 +54,40 @@
 .fortune-card { animation:fortune-out .5s ease-out both; }
 @keyframes fortune-out { from{transform:translateY(12px) rotate(-3deg);opacity:0} }
 #luck-reveal { padding:10px;border:1px solid #dcd0e6;border-radius:13px;background:#f8f2fb; }
-.theme-stage { display:grid;place-items:center;min-height:86px;margin:4px 0 7px;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(100deg,#eee0f3,#fdf1db); }
-.theme-stage::before { content:"";position:absolute;width:70px;height:70px;background:#fff9;opacity:.52;border-radius:100%;animation:theme-glow 2s ease-out both; }
-.theme-balls { z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,1.3vw,12px);width:min(92%,375px); }
-.theme-balls span { display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#fff6d7;border:1px solid #bd9e73;color:#50395d;font-size:clamp(14px,4vw,23px);font-weight:800;animation:classic-ball .55s calc(var(--step) * .14s) both; }
+.theme-stage {
+  position:relative;isolation:isolate;display:grid;align-items:end;justify-items:center;
+  width:100%;aspect-ratio:2/1;min-height:164px;max-height:250px;margin:8px 0;
+  overflow:hidden;border-radius:12px;background:#5b6450;
+}
+.theme-scene { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%; }
+.theme-stage::after {
+  content:"";position:absolute;inset:27% 0 0;pointer-events:none;
+  background:linear-gradient(transparent,#181811b8);
+}
+.theme-balls {
+  z-index:1;display:grid;align-items:end;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:clamp(4px,1.3vw,9px);width:min(90%,300px);margin-bottom:12px;
+}
+.theme-balls span {
+  display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#fff6d7;
+  border:1px solid #bd9e73;color:#412b16;box-shadow:0 3px 9px #231c2355;
+  font-size:clamp(14px,4vw,22px);font-weight:800;font-variant-numeric:tabular-nums;
+  animation:classic-ball .55s calc(var(--step) * .14s) both;
+}
 [data-theme="cards"] .theme-balls span { aspect-ratio:.69;border-radius:6px;background:#fff9f0;animation-name:card-turn; }
-[data-theme="cards"] .theme-stage { background:#d9e7dc; }
-[data-theme="pouch"] .theme-stage::before { border-radius:25% 25% 43% 43%;background:#bd567e;animation-name:pouch-open; }
-[data-theme="pouch"] .theme-balls span { animation-name:pouch-ball; }
-[data-theme="crystal"] .theme-stage { background:radial-gradient(ellipse,#f2f1ff 20%,#b0bce7); }
-[data-theme="crystal"] .theme-stage::before { border:2px solid white;box-shadow:0 0 24px #fff; }
-[data-theme="crystal"] .theme-balls span { background:#f3f5ffbb;animation-name:crystal-clear; }
-[data-theme="sticks"] .theme-stage::before { border-radius:8px;background:repeating-linear-gradient(90deg,#8d502c 0 8px,#b77453 9px 14px);animation-name:barrel-shake; }
-[data-theme="sticks"] .theme-balls span { aspect-ratio:.58;border-radius:7px;background:#f4ca95;animation-name:stick-up; }
-[data-theme="capsule"] .theme-stage::before { border-radius:12px;background:linear-gradient(#fff 60%,#cb6883 60%);animation-name:barrel-shake; }
+[data-theme="pouch"] .theme-balls span { border-color:#d5939d;background:#ffe8db;color:#641f35;animation-name:pouch-ball; }
+[data-theme="crystal"] .theme-balls span { border-color:#b7b0db;background:#f0ecff;color:#35235e;animation-name:crystal-clear; }
+[data-theme="sticks"] .theme-balls span { aspect-ratio:.69;border-radius:7px;background:#f4ca95;animation-name:stick-up; }
 [data-theme="capsule"] .theme-balls span { background:linear-gradient(#b9dcd8 50%,#ffebe1 50%);animation-name:capsule-pop; }
-@keyframes theme-glow { from{transform:scale(.45);opacity:1} to{transform:scale(2.3);opacity:.28} }
 @keyframes classic-ball { from{transform:translateY(-45px) rotate(-230deg);opacity:0} }
 @keyframes card-turn { from{transform:rotateY(90deg) translateY(8px);opacity:0} }
 @keyframes pouch-ball { from{transform:translateY(35px) scale(.3);opacity:0} }
-@keyframes pouch-open { from{transform:scaleX(.4) scaleY(.9)} to{transform:scaleX(1.9) scaleY(.75)} }
 @keyframes crystal-clear { from{filter:blur(9px);opacity:0} }
-@keyframes barrel-shake { 30%{transform:rotate(-19deg)} 65%{transform:rotate(16deg)} }
 @keyframes stick-up { from{transform:translateY(85px) rotate(-12deg);opacity:0} }
 @keyframes capsule-pop { from{transform:translateX(-45px) scale(.1) rotate(-180deg);opacity:0} }
 #luck-reveal[data-revealed] *,.luck-reduced :is(.luck-hub,.lucky-dialog,#luck-reveal) *, .luck-reduced .lucky-host::after { animation:none!important;transition:none!important; }
 .luck-reduced #stamp-dialog :is(.stamp-ink,.stamp-tool,.stamp-bang),.luck-reduced #stamp-dialog .fresh-stamp::after { animation:none!important; }
 .luck-reduced #stamp-dialog .stamp-bang { display:none; }
-#luck-reveal[data-theme="pouch"] .theme-stage::after { content:"✦";position:absolute;left:17%;top:10%;color:#b47c3a;text-shadow:100px 39px #c2924f,200px 14px #c2924f;animation:wish-rise 1.8s ease-out both; }
 @media(max-width:470px) { .luck-hub { padding:10px; } #lucky-cat { width:82px;flex-basis:82px; } .lucky-links .btn { font-size:13px; } }
 
 .luck-hub {
@@ -113,27 +119,23 @@
 .settings-banner img { display:block;width:100%;height:100%;object-fit:cover;object-position:75% 54%; }
 .theme-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
 .theme-option {
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:5px;min-height:77px;padding:6px;text-align:center;cursor:pointer;
-  font-size:clamp(.76rem,3vw,.9rem);line-height:1.2;font-weight:750;
+  position:relative;display:grid;grid-template-rows:auto 1fr;min-width:0;
+  padding:3px;text-align:center;cursor:pointer;
+  font-size:clamp(.72rem,2.8vw,.9rem);line-height:1.2;font-weight:750;
   color:#405549;border:1px solid #dddfd0;border-radius:12px;background:#fffdf7;
 }
 .theme-option:hover { background:#f3f5ed; }
 .theme-option:has(:checked) { border-color:#49755d;background:#edf4ea;box-shadow:inset 0 0 0 1px #49755d; }
 .theme-option:has(:focus-visible) { outline:2px solid #315a48;outline-offset:2px; }
 .theme-option input { position:absolute;opacity:0;width:1px;height:1px; }
-.theme-symbol { display:grid;place-items:center;width:29px;height:29px;border-radius:9px;color:#335846;background:#dbe7d6;font-size:20px; }
-.theme-option[data-theme=cards] .theme-symbol { background:#ecdfbc;color:#75541f; }
-.theme-option[data-theme=pouch] .theme-symbol { background:#f3dce6;color:#793b5c; }
-.theme-option[data-theme=crystal] .theme-symbol { background:#e1e5fa;color:#384d85; }
-.theme-option[data-theme=sticks] .theme-symbol { background:#f4ddbf;color:#784b28; }
-.theme-option[data-theme=capsule] .theme-symbol { background:#d5ebe8;color:#2e615c; }
+.theme-illustration { display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:#e6e5d8; }
+.theme-label { align-self:center;padding:7px 2px;word-break:keep-all; }
 .settings-preview { padding:10px;border:1px solid #dddccc;border-radius:14px;background:#f7f5ea; }
 .preview-top { display:flex;justify-content:space-between;align-items:center;gap:8px;color:#344a3e; }
 .preview-top strong { font-size:.9rem; }
 .preview-top .btn { flex-shrink:0;font-size:.82rem; }
-.settings-preview .theme-stage { margin:8px 0 0;min-height:105px;padding:8px 0; }
-.settings-preview[data-playing=false] :is(.theme-stage::before,.theme-balls span) { animation:none; }
+.settings-preview .theme-stage { margin-bottom:0; }
+.settings-preview[data-playing=false] .theme-balls span { animation:none; }
 #luck-body .luck-preferences { display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr)); }
 .luck-preferences .luck-field { min-width:0;font-size:.88rem;color:#34483e; }
 .luck-preferences :is(input:not([type=checkbox]),select) { width:100%;min-width:0; }

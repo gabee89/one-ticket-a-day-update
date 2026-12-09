@@ -193,20 +193,19 @@
     group.append(node("legend", "번호 공개 테마"));
     const grid = node("div", undefined, "theme-grid");
     const preview = node("div", undefined, "settings-preview");
-    const stage = node("div", undefined, "theme-stage");
-    const balls = node("div", undefined, "theme-balls");
+    const { stage, scene, balls } = createThemeStage();
     const title = node("strong");
     const replay = button("연출 재생", () => showPreview(true));
     const previewTop = node("div", undefined, "preview-top");
     previewTop.append(title, replay);
-    stage.append(balls); preview.append(previewTop, stage);
+    preview.append(previewTop, stage);
     function showPreview(animate) {
       preview.dataset.theme = state.theme;
       preview.dataset.playing = String(animate);
       title.textContent = themes[state.theme] + " 미리보기";
+      scene.src = themeImage(state.theme);
       paintBalls(balls, [3, 11, 19, 26, 34, 42]);
     }
-    const symbols = { classic:"●", cards:"♧", pouch:"福", crystal:"✧", sticks:"Ⅲ", capsule:"◒" };
     for (const [value, label] of Object.entries(themes)) {
       const option = node("label", undefined, "theme-option");
       option.dataset.theme = value;
@@ -214,9 +213,9 @@
       radio.type = "radio"; radio.name = "reveal-theme"; radio.value = value;
       radio.checked = state.theme === value;
       radio.onchange = () => { state.theme = radio.value; save(); showPreview(false); };
-      const icon = node("span", symbols[value], "theme-symbol");
-      icon.setAttribute("aria-hidden", "true");
-      option.append(radio, icon, node("span", label));
+      const illustration = node("img", undefined, "theme-illustration");
+      illustration.src = themeImage(value); illustration.alt = "";
+      option.append(radio, illustration, node("span", label, "theme-label"));
       grid.append(option);
     }
     group.append(grid); showPreview(false);
@@ -232,6 +231,18 @@
       preferences.append(field(label, input));
     }
     body.append(banner, group, preview, preferences);
+  }
+  function themeImage(theme) {
+    return "./assets/reveal-" + theme + ".jpg";
+  }
+  function createThemeStage(theme) {
+    const stage = node("div", undefined, "theme-stage");
+    const scene = node("img", undefined, "theme-scene");
+    scene.alt = "";
+    if (theme) scene.src = themeImage(theme);
+    const balls = node("div", undefined, "theme-balls");
+    stage.append(scene, balls);
+    return { stage, scene, balls };
   }
   function paintBalls(container, numbers) {
     container.replaceChildren(...numbers.map((number, i) => {
@@ -330,7 +341,7 @@
     pose("joy", 1750); cue("ticket");
     const target = $("luck-reveal"), batch = event.detail;
     target.replaceChildren(); target.hidden = false; target.dataset.theme = state.theme;
-    const stage = node("div", undefined, "theme-stage"), balls = node("div", undefined, "theme-balls");
+    const { stage, balls } = createThemeStage(state.theme);
     const heading = node("strong", themes[state.theme]), tools = node("div", undefined, "luck-actions");
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
     const draw = () => {
@@ -339,7 +350,7 @@
     };
     picker.onchange = draw; draw();
     tools.append(picker, button("한 번에 공개", () => { target.dataset.revealed = "true"; }), button("발권 PNG", () => png(batch)));
-    stage.append(balls); target.append(heading, stage, tools);
+    target.append(heading, stage, tools);
   });
   $("mission").addEventListener("close", () => { $("luck-reveal").hidden = true; pose("idle"); });
   $("stamp-form").addEventListener("submit", () => {
