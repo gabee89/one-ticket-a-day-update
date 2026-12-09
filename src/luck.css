@@ -56,13 +56,13 @@
 #luck-reveal { padding:10px;border:1px solid #dcd0e6;border-radius:13px;background:#f8f2fb; }
 .theme-stage {
   position:relative;isolation:isolate;display:grid;align-items:end;justify-items:center;
-  width:100%;aspect-ratio:2/1;min-height:164px;max-height:250px;margin:8px 0;
-  overflow:hidden;border-radius:12px;background:#5b6450;
+  width:100%;aspect-ratio:3/2;min-height:164px;max-height:310px;margin:8px 0;
+  overflow:hidden;border-radius:12px;background:#f0ecdf;
 }
 .theme-scene { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%; }
 .theme-stage::after {
   content:"";position:absolute;inset:27% 0 0;pointer-events:none;
-  background:linear-gradient(transparent,#181811b8);
+  background:linear-gradient(transparent,#4a382f40);
 }
 .theme-balls {
   z-index:1;display:grid;align-items:end;grid-template-columns:repeat(6,minmax(0,1fr));
