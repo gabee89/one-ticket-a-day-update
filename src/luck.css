@@ -319,7 +319,9 @@ body:not(.luck-reduced) .theme-stage[data-contact] .theme-balls span:not([data-n
 #luck-reveal:is([data-finale=pending],[data-finale=jumping]) + #ticket-list {
   visibility:hidden;opacity:0;
 }
-#luck-reveal:is([data-finale=landed],[data-finale=ready]) + #ticket-list { animation:show-ticket-stack .22s ease-out both; }
+#luck-reveal:is([data-finale=landed],[data-finale=ready]) + #ticket-list {
+  animation:show-ticket-stack .34s cubic-bezier(.2,.65,.35,1) both;
+}
 #luck-reveal[data-finale=pending] .theme-act { animation:none; }
 #luck-reveal:is([data-finale=jumping],[data-finale=landed]) {
   --hop-duration:.64s;
@@ -419,6 +421,29 @@ body:not(.luck-reduced) .theme-stage[data-contact] .theme-balls span:not([data-n
   47% { transform:translateX(-63%) scale(.66);opacity:.28; }
 }
 @keyframes show-ticket-stack {
-  0% { opacity:.55;transform:translateY(5px); }
+  0% { opacity:.45;transform:translateY(13px); }
+  72% { opacity:1;transform:translateY(-2px); }
   100% { opacity:1;transform:translateY(0); }
+}
+.landing-sparkles {
+  display:none;position:absolute;z-index:3;left:calc(50% - 7px);bottom:var(--paw-height,96px);
+  width:1px;height:1px;pointer-events:none;
+}
+#luck-reveal:is([data-finale=landed],[data-finale=ready]) .landing-sparkles { display:block; }
+.landing-sparkles span {
+  position:absolute;inset:0 auto auto 0;color:var(--star,#dfae68);font-size:var(--size,13px);
+  line-height:1;text-shadow:0 0 3px #fff9;opacity:0;
+  animation:landing-spark .48s cubic-bezier(.15,.6,.35,1) both;
+}
+.landing-sparkles span:nth-child(1) { --x:-51px;--y:-29px;--star:#c895b7;--size:16px; }
+.landing-sparkles span:nth-child(2) { --x:-30px;--y:-51px;--star:#a38dc1; }
+.landing-sparkles span:nth-child(3) { --x:-58px;--y:-10px;--star:#d3a361;--size:10px; }
+.landing-sparkles span:nth-child(4) { --x:33px;--y:-49px;--star:#86ac97; }
+.landing-sparkles span:nth-child(5) { --x:47px;--y:-28px;--star:#d3a361;--size:16px; }
+.landing-sparkles span:nth-child(6) { --x:57px;--y:-9px;--star:#ad96ca;--size:10px; }
+@keyframes landing-spark {
+  0% { opacity:0;transform:translate(-50%,0) scale(.25); }
+  28% { opacity:1; }
+  61% { opacity:.92; }
+  100% { opacity:0;transform:translate(var(--x),var(--y)) rotate(25deg) scale(.72); }
 }

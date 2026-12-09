@@ -306,6 +306,7 @@
   function paintTheme(stage, balls, numbers, theme, animate = true, onComplete) {
     stage.querySelector(".theme-act")?.remove();
     stage.querySelector(":scope > .theme-paw")?.remove();
+    stage.querySelector(".landing-sparkles")?.remove();
     delete stage.dataset.contact;
     if (animate && !reduced()) {
       stage.dataset.contact = theme;
@@ -438,6 +439,12 @@
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
     function land() {
       if (target.dataset.finale === "landed") return;
+      if (target.dataset.finale === "jumping" && !reduced()) {
+        const burst = node("div", undefined, "landing-sparkles");
+        burst.setAttribute("aria-hidden", "true");
+        for (const mark of ["✦", "✧", "✦", "✧", "✦", "✧"]) burst.append(node("span", mark));
+        stage.append(burst);
+      }
       target.dataset.finale = "landed";
       if ($("mission").open && !document.hidden) playRevealSound("celebrate");
     }
