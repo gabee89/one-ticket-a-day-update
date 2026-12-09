@@ -427,15 +427,32 @@
     state.notes[event.detail.id] = { ...record, theme: state.theme, wish: pendingWish };
     pendingWish = ""; save();
   });
-  document.addEventListener("luck:issued", event => {
+  document.addEventListener("luck:tickets", event => {
+    const { batch, announceDraw } = event.detail;
+    const savedTheme = state.notes[batch.id]?.theme;
+    const theme = Object.hasOwn(themes, savedTheme) ? savedTheme : (announceDraw ? state.theme : "");
+    const tickets = $("ticket-list");
+    if (Object.hasOwn(themes, theme)) {
+      tickets.dataset.ticketTheme = theme;
+      for (const head of tickets.querySelectorAll(".ticket-head")) {
+        if (head.querySelector(".ticket-ornament")) continue;
+        const art = node("span", undefined, "ticket-ornament");
+        art.setAttribute("aria-hidden", "true");
+        art.append(node("i"), node("i"), node("i"));
+        head.insertBefore(art, head.lastElementChild);
+      }
+    } else {
+      delete tickets.dataset.ticketTheme;
+    }
+    if (!announceDraw) return;
     pose("joy", 1750); unlockSound();
     if (state.vibration && navigator.vibrate) navigator.vibrate(24);
-    const target = $("luck-reveal"), batch = event.detail;
+    const target = $("luck-reveal");
     clearTimeout(finaleTimer);
     delete target.dataset.finale;
-    target.replaceChildren(); target.hidden = false; target.dataset.theme = state.theme;
-    const { stage, balls } = createThemeStage(state.theme);
-    const heading = node("strong", themes[state.theme]), tools = node("div", undefined, "luck-actions");
+    target.replaceChildren(); target.hidden = false; target.dataset.theme = theme;
+    const { stage, balls } = createThemeStage(theme);
+    const heading = node("strong", themes[theme]), tools = node("div", undefined, "luck-actions");
     const picker = select(Object.fromEntries(batch.entries.map((_, i) => [i, String.fromCharCode(65 + i) + " 게임"])), "0", "조합 보기");
     function land() {
       if (target.dataset.finale === "landed") return;
@@ -469,15 +486,15 @@
       clearTimeout(finaleTimer);
       delete target.dataset.finale;
       delete target.dataset.revealed;
-      paintTheme(stage, balls, batch.entries[Number(picker.value)].nums, state.theme);
+      paintTheme(stage, balls, batch.entries[Number(picker.value)].nums, theme);
     };
     delete target.dataset.revealed;
     if (reduced()) {
-      paintTheme(stage, balls, batch.entries[0].nums, state.theme, false);
+      paintTheme(stage, balls, batch.entries[0].nums, theme, false);
       finish();
     } else {
       target.dataset.finale = "pending";
-      paintTheme(stage, balls, batch.entries[0].nums, state.theme, true, () => {
+      paintTheme(stage, balls, batch.entries[0].nums, theme, true, () => {
         clearTimeout(finaleTimer);
         finaleTimer = setTimeout(jump, 105);
       });
@@ -487,7 +504,7 @@
       clearTimeout(finaleTimer);
       delete target.dataset.finale;
       target.dataset.revealed = "true";
-    }), button("발권 PNG", () => png(batch)));
+    }), button("발권 PNG", () => png(batch, theme)));
     target.append(heading, stage, tools);
   });
   $("mission").addEventListener("close", () => {

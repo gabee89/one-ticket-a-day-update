@@ -475,3 +475,41 @@ body:not(.luck-reduced) .theme-stage[data-contact] .theme-balls span:not([data-n
   44% { opacity:1;transform:translate(calc(var(--x) * .68),var(--y)) rotate(50deg); }
   100% { opacity:0;transform:translate(var(--x),calc(var(--y) + 20px)) rotate(var(--turn)) scale(.72); }
 }
+
+#ticket-list[data-ticket-theme=classic] { --ticket-paper:#f1f5e7;--ticket-edge:#c7d6b6;--art-one:#d6a649;--art-two:#87ae9a;--art-three:#b5ca87; }
+#ticket-list[data-ticket-theme=cards] { --ticket-paper:#eaf5e9;--ticket-edge:#b8d6be;--art-one:#74a77e;--art-two:#b6cb8f;--art-three:#dbb566; }
+#ticket-list[data-ticket-theme=pouch] { --ticket-paper:#fff0f1;--ticket-edge:#edc4d1;--art-one:#d789a9;--art-two:#ecb0b9;--art-three:#e7a397; }
+#ticket-list[data-ticket-theme=crystal] { --ticket-paper:#f3edff;--ticket-edge:#d9caee;--art-one:#a385ce;--art-two:#c2ade3;--art-three:#b59ad9; }
+#ticket-list[data-ticket-theme=sticks] { --ticket-paper:#fff3df;--ticket-edge:#e8cfa4;--art-one:#c89557;--art-two:#e4b579;--art-three:#b5844d; }
+#ticket-list[data-ticket-theme=capsule] { --ticket-paper:#eaf8f6;--ticket-edge:#c0ded8;--art-one:#dd99bc;--art-two:#8dbdb1;--art-three:#b5a2d8; }
+.mission[data-phase=done] #ticket-list[data-ticket-theme] > .ticket {
+  background:var(--ticket-paper);border-color:var(--ticket-edge);
+}
+.mission[data-phase=done] #ticket-list[data-ticket-theme] .ticket-numbers {
+  border:1px solid var(--ticket-edge);border-radius:8px;background:#fffefa;
+}
+.mission[data-phase=done] #ticket-list[data-ticket-theme] .ticket-number { color:#2d2535; }
+.ticket-ornament {
+  display:inline-flex;flex:0 0 40px;align-items:center;justify-content:center;gap:3px;height:17px;
+}
+.ticket-ornament i {
+  display:block;width:9px;height:9px;border-radius:50%;background:var(--art-one);
+}
+.ticket-ornament i:nth-child(2) { width:12px;height:12px;background:var(--art-two); }
+.ticket-ornament i:nth-child(3) { background:var(--art-three); }
+[data-ticket-theme=classic] .ticket-ornament i { box-shadow:inset 2px 2px 0 #fff8; }
+[data-ticket-theme=cards] .ticket-ornament i { border-radius:2px;transform:rotate(-25deg) scaleX(.76); }
+[data-ticket-theme=cards] .ticket-ornament i:last-child { transform:rotate(25deg) scaleX(.76); }
+[data-ticket-theme=pouch] .ticket-ornament i { border-radius:82% 0 72% 52%;transform:rotate(-25deg); }
+[data-ticket-theme=pouch] .ticket-ornament i:last-child { transform:rotate(65deg); }
+[data-ticket-theme=crystal] .ticket-ornament i {
+  border-radius:0;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+}
+[data-ticket-theme=sticks] .ticket-ornament i { width:5px;height:13px;border-radius:2px;transform:rotate(-19deg); }
+[data-ticket-theme=sticks] .ticket-ornament i:nth-child(2) { height:16px;transform:rotate(2deg); }
+[data-ticket-theme=sticks] .ticket-ornament i:last-child { transform:rotate(20deg); }
+[data-ticket-theme=capsule] .ticket-ornament i { border-radius:2px;transform:rotate(-23deg); }
+[data-ticket-theme=capsule] .ticket-ornament i:nth-child(2) {
+  border-radius:0;clip-path:polygon(4% 9%,100% 48%,29% 100%);transform:rotate(14deg);
+}
+[data-ticket-theme=capsule] .ticket-ornament i:last-child { transform:rotate(32deg); }

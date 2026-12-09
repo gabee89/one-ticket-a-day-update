@@ -660,7 +660,7 @@
       syncTicketStars();
       syncTicketPurchase();
       ticketCopy.focus({ preventScroll: announceDraw });
-      if (announceDraw) document.dispatchEvent(new CustomEvent("luck:issued", { detail: viewBatch }));
+      document.dispatchEvent(new CustomEvent("luck:tickets", { detail: { batch: viewBatch, announceDraw } }));
       if (announceDraw) setNotice(count + "장을 뽑았어요." + (viewBatch.mode === "selected" ? " 선택한 번호 안에서 조합했어요." : ""));
     }
 
