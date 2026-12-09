@@ -168,10 +168,12 @@
     const stage = node("div", undefined, "wish-stage");
     stage.dataset.wishPhase = "idle";
     const figure = mascot.firstElementChild.cloneNode(true); figure.dataset.pose = "idle";
+    let wishPortrait, wishedAt;
     for (const pose of ["pray", "blow"]) {
       const image = node("img", undefined, "wish-pose-" + pose);
       image.src = "./assets/pastel-hamster-" + pose + ".png"; image.alt = "";
       figure.append(image);
+      if (pose === "pray") wishPortrait = image;
     }
     const candle = node("div", undefined, "candle");
     const flame = node("i", undefined, "candle-flame");
@@ -194,9 +196,17 @@
       stage.dataset.wishPhase = "done";
       figure.dataset.pose = "joy";
       const card = node("div", undefined, "wish-card");
-      card.append(node("span", "오늘의 소원"), node("p", pendingWish));
+      const wish = pendingWish;
+      card.append(node("span", "오늘의 소원"), node("p", wish));
       result.replaceChildren(card);
-      actions.replaceChildren(button("번호 뽑기로 돌아가기", () => { dialog.close(); showDraw(true); }));
+      const status = node("p");
+      status.setAttribute("role", "status");
+      const saveCard = button("소원 카드 PNG 저장", async () => {
+        status.textContent = "";
+        try { await wishPng(wish, wishedAt, wishPortrait); }
+        catch { status.textContent = "소원 카드 이미지를 저장하지 못했어요. 다시 시도해 주세요."; }
+      });
+      actions.replaceChildren(saveCard, button("번호 뽑기로 돌아가기", () => { dialog.close(); showDraw(true); }), status);
     };
     const blow = () => {
       if (!dialog.open || !stage.isConnected || stage.dataset.wishPhase !== "pray") return;
@@ -209,7 +219,7 @@
     actions.append(button("소원 빌기", () => {
       const wish = custom.hidden ? picker.value : custom.value.trim();
       if (!wish) { custom.focus(); return; }
-      pendingWish = wish; picker.disabled = true; custom.disabled = true;
+      pendingWish = wish; wishedAt = new Date(); picker.disabled = true; custom.disabled = true;
       stage.dataset.wishPhase = "pray"; figure.dataset.pose = "pray"; cue("wish");
       actions.replaceChildren(button("바로 마치기", finish));
       if (reduced()) return finish();
@@ -406,6 +416,50 @@
     ctx.fillStyle = fill; ctx.fill();
     ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke();
   }
+  function savePng(canvas, filename) {
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob), link = node("a");
+      link.href = url; link.download = filename; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }, "image/png");
+  }
+  async function wishPng(wish, date, portrait) {
+    await portrait.decode();
+    const canvas = node("canvas");
+    canvas.width = 1080;
+    const ctx = canvas.getContext("2d");
+    const font = "bold 43px sans-serif";
+    ctx.font = font;
+    const lines = [""];
+    const graphemes = new Intl.Segmenter("ko");
+    for (const word of wish.match(/\S+\s*/gu) || []) {
+      if (lines.at(-1) && ctx.measureText(lines.at(-1) + word.trimEnd()).width > 820) lines.push("");
+      for (const { segment } of graphemes.segment(word)) {
+        const current = lines.at(-1);
+        if (current && ctx.measureText((current + segment).trimEnd()).width > 820) lines.push(segment);
+        else lines[lines.length - 1] = current + segment;
+      }
+    }
+    canvas.height = 720 + lines.length * 64;
+    const tint = ctx.createLinearGradient(0, 0, 1080, canvas.height);
+    tint.addColorStop(0, "#fff3e9"); tint.addColorStop(1, "#eee3fa");
+    ctx.fillStyle = tint; ctx.fillRect(0, 0, 1080, canvas.height);
+    ticketBox(ctx, 56, 56, 968, canvas.height - 112, 42, "#fffaf5", "#e8d5e9");
+    ctx.fillStyle = "#f3e6f4";
+    ctx.beginPath(); ctx.ellipse(540, 340, 187, 167, 0, 0, 2 * Math.PI); ctx.fill();
+    const scale = 306 / Math.max(portrait.naturalWidth, portrait.naturalHeight);
+    const width = portrait.naturalWidth * scale, height = portrait.naturalHeight * scale;
+    ctx.drawImage(portrait, (1080 - width) / 2, 340 - height / 2, width, height);
+    ctx.textAlign = "center"; ctx.fillStyle = "#67456c"; ctx.font = "bold 58px sans-serif";
+    ctx.fillText("오늘의 소원", 540, 147);
+    ticketBox(ctx, 94, 540, 892, 43 + lines.length * 64, 25, "#f9eef5", "#ebd7e6");
+    ctx.fillStyle = "#46334d"; ctx.font = font;
+    lines.forEach((line, index) => ctx.fillText(line.trimEnd(), 540, 602 + index * 64));
+    ctx.fillStyle = "#765d79"; ctx.font = "30px sans-serif";
+    ctx.fillText(dateLabel.format(date), 540, canvas.height - 88);
+    savePng(canvas, "오늘의소원-" + dateKey(date) + ".png");
+  }
   async function png(batch, theme) {
     const art = Object.hasOwn(ticketArt, theme) ? ticketArt[theme] : null;
     const paper = art?.paper || "#fffdf7";
@@ -457,12 +511,7 @@
       ctx.textAlign = "right"; ctx.fillText("₩1,000", 1328, top + 180);
       ctx.textAlign = "left";
     });
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob), link = node("a"); link.href = url;
-      link.download = "오늘도한장-" + dateKey(new Date(batch.at)) + ".png"; link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-    }, "image/png");
+    savePng(canvas, "오늘도한장-" + dateKey(new Date(batch.at)) + ".png");
   }
   function drawDiary() {
     const batches = archive.batches.filter(batch => dateKey(new Date(batch.at)).startsWith(month));
