@@ -29,8 +29,8 @@
   const endings = ["고생했다는 말을 건네 보세요.", "기분 좋은 기억을 하나 남겨 봐요.", "작은 기쁨 하나면 충분해요.", "다음 일은 잠시 미뤄도 괜찮아요.", "자기만의 속도를 잊지 마세요.", "편안한 숨을 한 번 쉬어 보세요.", "마음에 남은 좋은 말을 떠올려 봐요.", "가까운 사람에게 안부를 전해 봐요.", "조금 더 다정해져도 괜찮아요.", "당신의 노력을 응원합니다.", "따뜻한 순간이 곁에 머물기를 바라요."];
   const messages = starts.flatMap(start => endings.map(end => start + " " + end));
   const dialog = $("luck-dialog"), body = $("luck-body"), mascot = $("lucky-hamster");
-  const reduceMedia = matchMedia("(prefers-reduced-motion: reduce)");
-  const reduced = () => state.reduced || reduceMedia.matches;
+  // The app's explicit animation setting controls its requested scenes.
+  const reduced = () => state.reduced === true;
   let timer, mascotTimer, finaleTimer, pendingWish = "", shownCookie = "";
   const dateKey = date => new Intl.DateTimeFormat("sv-SE").format(date);
   let month = dateKey(new Date()).slice(0, 7), calendar = false, day = "";
@@ -42,6 +42,7 @@
     const m = new Date().getMonth();
     document.body.dataset.luckSeason = state.season === "auto" ? (m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn") : state.season;
     document.body.classList.toggle("luck-reduced", reduced());
+    dialog.dataset.motion = reduced() ? "reduced" : "scene";
     const reveal = $("luck-reveal");
     if (reduced() && ["pending", "jumping", "landed"].includes(reveal.dataset.finale)) {
       clearTimeout(finaleTimer);
@@ -668,7 +669,6 @@
   $("stamp-form").addEventListener("submit", () => {
     if (state.vibration && navigator.vibrate) navigator.vibrate(24);
   });
-  reduceMedia.addEventListener("change", apply);
   setInterval(() => { if (!dialog.open && !$("mission").open && mascot.dataset.pose === "idle") pose("sleep", 2300); }, 29000);
   apply(); pose("idle");
 })();
