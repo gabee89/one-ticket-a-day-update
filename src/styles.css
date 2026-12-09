@@ -156,7 +156,7 @@ footer { color:#6b5361; }
 .mission-top h2 { font-size:22px; font-weight:860; line-height:1.18; letter-spacing:-.055em; }
 .mission-top p { color:var(--muted); font-size:12px; margin-top:3px; }
 .mission-top .btn { min-height:36px; }
-.story-line { padding:9px 15px; background:#493246; color:#fff4dd; font-size:14px; font-weight:750; min-height:40px; }
+.story-line { padding:10px 16px; background:#493246; color:#fff4dd; font-size:16px; line-height:1.6; font-weight:750; min-height:44px; }
 .mission[data-phase="walk"] .ticket-view { display:none; }
 .mission:not([data-phase="walk"]) .walk-view { display:none; }
 .ticket-view { padding:12px 16px 15px; }
@@ -1039,24 +1039,24 @@ body { font-size:16px; color:#75647b; }
 #ticket-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;align-items:start; }
 .mission:is([data-phase="done"],[data-phase="handoff"]) #ticket-list > .ticket {
  position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;min-height:100px;width:100%;
- padding:12px 47px 12px 13px;clip-path:none;mask-image:none;overflow:visible;
+ padding:12px 14px 14px;clip-path:none;mask-image:none;overflow:visible;
  border:1px solid #e6d9df;border-radius:14px;background:#fffdf7;box-shadow:none;
 }
 #ticket-list > .ticket:last-child:nth-child(odd) { grid-column:1 / -1;width:calc((100% - 10px) / 2);justify-self:center; }
-#ticket-list .ticket-head { display:flex;flex-direction:row;align-items:center;justify-content:space-between;grid-row:auto;gap:8px;font-size:12px;line-height:1.4; }
+#ticket-list .ticket-head { display:flex;flex-direction:row;align-items:center;justify-content:space-between;grid-row:auto;gap:8px;padding-right:32px;font-size:12px;line-height:1.4; }
 .mission:is([data-phase="done"],[data-phase="handoff"]) #ticket-list .ticket-numbers {
  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;min-width:0;
  border:0;border-block:1px dashed #decbd1;padding:7px 0;font-size:21px;line-height:1.2;white-space:nowrap;
 }
 #ticket-list .ticket-number { display:block;min-width:0;font-size:inherit;text-align:center;font-variant-numeric:tabular-nums; }
-#ticket-list .ticket-foot { display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9px;line-height:1.4;white-space:nowrap; }
+#ticket-list .ticket-foot { display:grid;grid-template-columns:auto minmax(32px,1fr) auto;align-items:center;gap:12px;padding-top:6px;min-height:28px;font-size:13px;line-height:1.5;white-space:nowrap; }
 #ticket-list .ticket-star { top:10px;right:9px;width:29px;height:29px;border-radius:50%;font-size:20px; }
-#ticket-list .paper-mark { display:block;width:30px;height:6px;flex-shrink:0; }
+#ticket-list .paper-mark { display:block;justify-self:center;width:44px;max-width:100%;height:12px;opacity:.9; }
 .printer-paper .ticket-number,.receipt-fly .ticket-number { font-size:inherit; }
 @media(max-width:620px) {
  #ticket-list { grid-template-columns:1fr;gap:9px; }
  #ticket-list > .ticket:last-child:nth-child(odd) { grid-column:auto;width:100%;justify-self:stretch; }
- .mission:is([data-phase="done"],[data-phase="handoff"]) #ticket-list > .ticket { min-height:96px;padding:11px 46px 11px 12px; }
+ .mission:is([data-phase="done"],[data-phase="handoff"]) #ticket-list > .ticket { min-height:108px;padding:12px 14px 14px; }
  .mission:is([data-phase="done"],[data-phase="handoff"]) #ticket-list .ticket-numbers { font-size:20px;gap:4px; }
  #ticket-list .ticket-head { font-size:12px; }
 }
@@ -1090,7 +1090,7 @@ body { min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:en
 body,body * { font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif !important;font-weight:500 !important; }
 body { font-size:16px;line-height:1.65;color:#43364e; }
 body :is(h1,h2,h3,strong,.btn,.sound-toggle,.volume summary,.issue-switch span,.number-picker-head,.stamp-page-heading) { font-weight:700 !important; }
-body :is(p,small,.notice,.count,.version,.label,.toplink,.archive-hint,.ticket-status,.batch-kind,.batch-clock,.batch-purchase,.ticket-head,.ticket-foot,.book-kicker) { color:#65566f !important; }
+body :is(p:not(.story-line),small,.notice,.count,.version,.label,.toplink,.archive-hint,.ticket-status,.batch-kind,.batch-clock,.batch-purchase,.ticket-head,.ticket-foot,.book-kicker) { color:#65566f !important; }
 .brand { color:#51405f;font-size:26px;letter-spacing:-.025em; }
 .hero-copy .hero-description { font-size:16px;line-height:1.7;color:#65566f; }
 .launch-title h2,.mission-top h2 { font-size:24px;line-height:1.4;color:#4f3d60;letter-spacing:-.025em; }
@@ -1133,7 +1133,7 @@ body :is(p,small,.notice,.count,.version,.label,.toplink,.archive-hint,.ticket-s
 .mission:is([data-phase="done"],[data-phase="handoff"]) #ticket-list .ticket-numbers { font-size:23px;line-height:1.3; }
 #ticket-list .ticket-number { color:#342c3d;font-weight:750 !important;letter-spacing:-.025em; }
 #ticket-list .ticket-head { font-size:13px;line-height:1.5; }
-#ticket-list .ticket-foot { font-size:12px;line-height:1.5; }
+#ticket-list .ticket-foot { font-size:13px;line-height:1.5; }
 .notice,.ticket-status { font-size:15px;line-height:1.7; }
 .archive-hint,footer p { font-size:14px;line-height:1.7; }
 .sound-toggle,.volume summary,.toplink { font-size:14px; }
