@@ -65,9 +65,14 @@
   box-shadow:0 0 15px 5px #f2b6729c;animation:candle-flicker .7s alternate infinite;
 }
 .candle-smoke {
-  position:absolute;bottom:calc(100% + 3px);left:5px;width:16px;height:32px;
-  border-left:2px solid #a48ba9;border-radius:70% 25%;opacity:0;
+  position:absolute;bottom:calc(100% + 4px);left:7px;width:1px;height:1px;
+  color:#a77f9f;pointer-events:none;
 }
+.candle-smoke i {
+  position:absolute;left:-8px;bottom:0;opacity:0;font:normal 17px/1 sans-serif;
+  text-shadow:0 0 5px #c3a5da80;
+}
+.candle-smoke i + i { font-size:12px;--smoke-x:13px;--smoke-turn:13deg; }
 .wish-breath {
   position:absolute;left:calc(50% - 35px);bottom:93px;width:31px;height:11px;
   border-top:2px solid #fffdf6;border-radius:50%;opacity:0;
@@ -78,7 +83,8 @@
 }
 [data-wish-phase=blowing] .wish-breath { animation:wish-breath .50s ease-out both; }
 [data-wish-phase=blowing] .candle-flame { animation:candle-out .38s ease-out both; }
-[data-wish-phase=blowing] .candle-smoke { animation:candle-smoke .54s .38s ease-out both; }
+[data-wish-phase=blowing] .candle-smoke i { animation:candle-smoke .54s .38s ease-out both; }
+[data-wish-phase=blowing] .candle-smoke i + i { animation-delay:.46s;animation-duration:.46s; }
 [data-wish-phase=done] .candle-flame,
 .luck-reduced [data-wish-phase=blowing] .candle-flame { display:none; }
 @keyframes mascot-blow { 24%,50% { transform:translateX(-10px) rotate(-5deg); } }
@@ -94,9 +100,22 @@
   100% { opacity:0;transform:translate(-54px,8px) scale(1.18); }
 }
 @keyframes candle-smoke {
-  0% { opacity:0;transform:translate(-5px,7px) scale(.42); }
-  26% { opacity:.68; }
-  100% { opacity:0;transform:translate(-14px,-21px) rotate(-24deg) scale(1.25); }
+  0% { opacity:0;transform:translate(0,4px) scale(.35);filter:blur(1px); }
+  30% { opacity:.78;filter:blur(0); }
+  67% { opacity:.52; }
+  100% { opacity:0;transform:translate(var(--smoke-x,-13px),-33px) rotate(var(--smoke-turn,-17deg)) scale(1.18);filter:blur(1px); }
+}
+#luck-body .wish-result { color:#66465e;text-align:center; }
+.wish-card {
+  padding:12px 15px 14px;overflow-wrap:anywhere;border:1px solid #ead3e6;border-radius:15px;
+  background:linear-gradient(145deg,#fff4ed,#f1e5f8);box-shadow:0 3px 8px #6a476112;
+  animation:wish-card-rise .42s cubic-bezier(.2,.7,.32,1) both;
+}
+.wish-card span { font-size:.77rem;font-weight:700;color:#795475; }
+.wish-card p { margin:4px 0 0;font-size:1rem;font-weight:750;line-height:1.5; }
+@keyframes wish-card-rise {
+  from { opacity:0;transform:translateY(10px) scale(.98); }
+  to { opacity:1;transform:none; }
 }
 @keyframes wish-rise { to{transform:translateY(-100px);opacity:0} }
 .fortune-card { animation:fortune-out .5s ease-out both; }

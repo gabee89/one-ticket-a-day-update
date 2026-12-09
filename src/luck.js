@@ -175,7 +175,9 @@
     }
     const candle = node("div", undefined, "candle");
     const flame = node("i", undefined, "candle-flame");
-    candle.append(flame, node("i", undefined, "candle-smoke"));
+    const smoke = node("span", undefined, "candle-smoke");
+    smoke.append(node("i", "♥"), node("i", "♡"));
+    candle.append(flame, smoke);
     const breath = node("span", undefined, "wish-breath");
     const playWishSound = (event, animation, effect) => {
       if (event.animationName === animation && stage.isConnected && dialog.open &&
@@ -185,12 +187,15 @@
     flame.addEventListener("animationend", event => playWishSound(event, "candle-out", "candleOut"));
     stage.setAttribute("aria-hidden", "true");
     stage.append(figure, candle, breath, node("div", "✦　✧　✦　✧", "wish-stars"));
-    const result = node("p"); result.setAttribute("role", "status");
+    const result = node("div", undefined, "wish-result");
+    result.setAttribute("role", "status");
     const finish = () => {
       clearTimeout(timer);
       stage.dataset.wishPhase = "done";
       figure.dataset.pose = "joy";
-      result.textContent = "소중한 마음을 응원해요. (" + pendingWish + ")";
+      const card = node("div", undefined, "wish-card");
+      card.append(node("span", "오늘의 소원"), node("p", pendingWish));
+      result.replaceChildren(card);
       actions.replaceChildren(button("번호 뽑기로 돌아가기", () => { dialog.close(); showDraw(true); }));
     };
     const blow = () => {
