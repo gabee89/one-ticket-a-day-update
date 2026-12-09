@@ -38,15 +38,66 @@
 .luck-calendar { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center; }
 .luck-calendar .btn { min-height:34px;padding:2px;font-size:13px; }
 .luck-calendar .btn[aria-pressed=true] { background:#e3d3ec; }
-.wish-stage { min-height:176px;position:relative;display:grid;place-items:center;border-radius:15px;background:#f5e6ec;transition:background .6s; }
-[data-praying] .wish-stage { background:#4f3d64; }
-.wish-stage .luck-hamster { width:128px; }
-.wish-stage .wish-stars { display:none; }
-[data-praying] .wish-stage .wish-stars { display:block; }
-.candle { position:absolute;bottom:18px;left:24%;width:12px;height:27px;border-radius:4px;background:#f8d6a7; }
-.candle::before { content:"";position:absolute;top:-14px;left:3px;width:7px;height:12px;background:#ffdd88;border-radius:80% 25% 65% 45%;box-shadow:0 0 16px 4px #f1ac5d;animation:candle-flicker .7s alternate infinite; }
-.wish-stars { position:absolute;inset:auto 0 8px;text-align:center;pointer-events:none;color:#e5ac5c;animation:wish-rise 2s infinite; }
-@keyframes candle-flicker { to{transform:scale(.8,1.1)} }
+.wish-stage {
+  min-height:186px;position:relative;display:grid;place-items:center;overflow:hidden;
+  border-radius:15px;background:radial-gradient(ellipse at 34% 33%,#fff1d5,transparent 58%),#f2e8f1;
+  transition:background-color .5s ease;
+}
+.wish-stage:is([data-wish-phase=pray],[data-wish-phase=blowing]) { background-color:#e6d8f1; }
+.wish-stage[data-wish-phase=done] { background:radial-gradient(ellipse,#f6ecf5,#eee5f4); }
+.wish-stage .luck-hamster { width:128px;left:22px; }
+.wish-stage :is(.wish-pose-pray,.wish-pose-blow) { opacity:0; }
+.luck-hamster:is([data-pose=pray],[data-pose=blow]) img:first-child { opacity:0; }
+.luck-hamster[data-pose=pray] .wish-pose-pray,
+.luck-hamster[data-pose=blow] .wish-pose-blow { opacity:1; }
+.luck-hamster[data-pose=blow] { animation:mascot-blow .92s ease-in-out both; }
+.wish-stars { display:none;position:absolute;inset:auto 0 8px;text-align:center;color:#bc8ba9;pointer-events:none; }
+[data-wish-phase=pray] .wish-stars { display:block;animation:wish-rise 2s infinite; }
+.candle {
+  position:absolute;bottom:34px;left:calc(50% - 95px);width:15px;height:37px;
+  border-radius:5px 5px 4px 4px;background:linear-gradient(90deg,#edbe99,#ffe2b9 48%,#f7ca9d);
+  box-shadow:-1px 3px 0 3px #e3c5d0;
+}
+.candle::before { content:"";position:absolute;bottom:100%;left:7px;width:2px;height:5px;background:#806370;border-radius:2px; }
+.candle-flame {
+  position:absolute;bottom:calc(100% + 3px);left:3px;width:9px;height:15px;
+  border-radius:80% 25% 65% 45%;transform-origin:50% 100%;background:#ffe299;
+  box-shadow:0 0 15px 5px #f2b6729c;animation:candle-flicker .7s alternate infinite;
+}
+.candle-smoke {
+  position:absolute;bottom:calc(100% + 3px);left:5px;width:16px;height:32px;
+  border-left:2px solid #a48ba9;border-radius:70% 25%;opacity:0;
+}
+.wish-breath {
+  position:absolute;left:calc(50% - 35px);bottom:93px;width:31px;height:11px;
+  border-top:2px solid #fffdf6;border-radius:50%;opacity:0;
+}
+.wish-breath::after {
+  content:"";position:absolute;left:3px;right:8px;top:4px;height:8px;
+  border-top:2px solid #fff4df;border-radius:50%;
+}
+[data-wish-phase=blowing] .wish-breath { animation:wish-breath .50s ease-out both; }
+[data-wish-phase=blowing] .candle-flame { animation:candle-out .38s ease-out both; }
+[data-wish-phase=blowing] .candle-smoke { animation:candle-smoke .54s .38s ease-out both; }
+[data-wish-phase=done] .candle-flame,
+.luck-reduced [data-wish-phase=blowing] .candle-flame { display:none; }
+@keyframes mascot-blow { 24%,50% { transform:translateX(-10px) rotate(-5deg); } }
+@keyframes candle-flicker { to { transform:rotate(8deg) scale(.8,1.1); } }
+@keyframes candle-out {
+  0%,39% { opacity:1;transform:rotate(4deg); }
+  75% { opacity:.68;transform:rotate(-49deg) scale(.79,.72); }
+  100% { opacity:0;transform:rotate(-52deg) scale(.2); }
+}
+@keyframes wish-breath {
+  0% { opacity:0;transform:translate(4px,-2px) scale(.2); }
+  38% { opacity:1; }
+  100% { opacity:0;transform:translate(-54px,8px) scale(1.18); }
+}
+@keyframes candle-smoke {
+  0% { opacity:0;transform:translate(-5px,7px) scale(.42); }
+  26% { opacity:.68; }
+  100% { opacity:0;transform:translate(-14px,-21px) rotate(-24deg) scale(1.25); }
+}
 @keyframes wish-rise { to{transform:translateY(-100px);opacity:0} }
 .fortune-card { animation:fortune-out .5s ease-out both; }
 @keyframes fortune-out { from{transform:translateY(12px) rotate(-3deg);opacity:0} }

@@ -152,35 +152,54 @@
   function open(kind) {
     clearTimeout(timer);
     dialog.dataset.content = kind;
-    delete dialog.dataset.praying;
     $("luck-dialog-title").textContent = { wish: "소원 빌기", cookie: "포춘쿠키", diary: "행운 다이어리", settings: "연출 설정" }[kind];
     body.replaceChildren();
     ({ wish: drawWish, cookie: drawCookie, diary: drawDiary, settings: drawSettings })[kind]();
     if (!dialog.open) dialog.showModal();
   }
   document.querySelectorAll("[data-luck-open]").forEach(control => control.onclick = () => { cue(); open(control.dataset.luckOpen); });
-  dialog.addEventListener("close", () => { clearTimeout(timer); delete dialog.dataset.praying; });
+  dialog.addEventListener("close", () => clearTimeout(timer));
   function drawWish() {
     const picker = select(Object.fromEntries([...wishes, "직접 입력"].map(x => [x, x])), wishes[0], "소원 선택");
     const custom = node("input"); custom.placeholder = "소원을 적어 주세요"; custom.setAttribute("aria-label", custom.placeholder); custom.maxLength = 100; custom.hidden = true;
     picker.onchange = () => { custom.hidden = picker.value !== "직접 입력"; };
     const stage = node("div", undefined, "wish-stage");
+    stage.dataset.wishPhase = "idle";
     const figure = mascot.firstElementChild.cloneNode(true); figure.dataset.pose = "idle";
-    stage.append(figure, node("span", "", "candle"), node("div", "✦　✧　✦　✧", "wish-stars"));
+    for (const pose of ["pray", "blow"]) {
+      const image = node("img", undefined, "wish-pose-" + pose);
+      image.src = "./assets/pastel-hamster-" + pose + ".png"; image.alt = "";
+      figure.append(image);
+    }
+    const candle = node("div", undefined, "candle");
+    candle.append(node("i", undefined, "candle-flame"), node("i", undefined, "candle-smoke"));
+    const breath = node("span", undefined, "wish-breath");
+    stage.setAttribute("aria-hidden", "true");
+    stage.append(figure, candle, breath, node("div", "✦　✧　✦　✧", "wish-stars"));
     const result = node("p"); result.setAttribute("role", "status");
     const finish = () => {
-      clearTimeout(timer); delete dialog.dataset.praying; figure.dataset.pose = "joy";
+      clearTimeout(timer);
+      stage.dataset.wishPhase = "done";
+      figure.dataset.pose = "joy";
       result.textContent = "소중한 마음을 응원해요. (" + pendingWish + ")";
       actions.replaceChildren(button("번호 뽑기로 돌아가기", () => { dialog.close(); showDraw(true); }));
+    };
+    const blow = () => {
+      if (!dialog.open || !stage.isConnected || stage.dataset.wishPhase !== "pray") return;
+      if (reduced()) { finish(); return; }
+      stage.dataset.wishPhase = "blowing";
+      figure.dataset.pose = "blow";
+      timer = setTimeout(finish, 920);
     };
     const actions = node("div", undefined, "luck-actions");
     actions.append(button("소원 빌기", () => {
       const wish = custom.hidden ? picker.value : custom.value.trim();
       if (!wish) { custom.focus(); return; }
-      pendingWish = wish; picker.disabled = true; custom.disabled = true; figure.dataset.pose = "pray"; cue("wish");
+      pendingWish = wish; picker.disabled = true; custom.disabled = true;
+      stage.dataset.wishPhase = "pray"; figure.dataset.pose = "pray"; cue("wish");
       actions.replaceChildren(button("바로 마치기", finish));
       if (reduced()) return finish();
-      dialog.dataset.praying = "true"; timer = setTimeout(finish, 3000);
+      timer = setTimeout(blow, 2300);
     }));
     body.append(node("p", "소원은 번호 뽑기와 별개의 마음 기록이에요."), picker, custom, stage, result, actions);
   }
