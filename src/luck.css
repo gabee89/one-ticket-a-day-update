@@ -38,20 +38,35 @@
 .luck-calendar { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center; }
 .luck-calendar .btn { min-height:34px;padding:2px;font-size:13px; }
 .luck-calendar .btn[aria-pressed=true] { background:#e3d3ec; }
+#luck-dialog[data-content=wish] {
+  border-color:#e4c8ad;background:linear-gradient(155deg,#fffcf3,#fff0e4);
+}
+#luck-dialog[data-content=wish] .mission-top {
+  background:linear-gradient(120deg,#fff4d9,#f9e0cf);
+}
 .wish-stage {
   min-height:186px;position:relative;display:grid;place-items:center;overflow:hidden;
-  border-radius:15px;background:radial-gradient(ellipse at 34% 33%,#fff1d5,transparent 58%),#f2e8f1;
+  border-radius:15px;
+  background:radial-gradient(ellipse at calc(50% - 88px) 55%,#ffe4aa,transparent 48%),
+    radial-gradient(ellipse at 80% 5%,#fffaf0,transparent 65%),
+    linear-gradient(175deg,#f6dfca,#f8e5d5 76%,#eac9ad);
   transition:background-color .5s ease;
 }
-.wish-stage:is([data-wish-phase=pray],[data-wish-phase=blowing]) { background-color:#e6d8f1; }
-.wish-stage[data-wish-phase=done] { background:radial-gradient(ellipse,#f6ecf5,#eee5f4); }
+.wish-stage:is([data-wish-phase=pray],[data-wish-phase=blowing]) {
+  background:radial-gradient(ellipse at calc(50% - 88px) 55%,#ffdea0,transparent 57%),
+    linear-gradient(175deg,#f2d4b9,#f7dfc8 76%,#e8c09e);
+}
+.wish-stage[data-wish-phase=done] {
+  background:radial-gradient(ellipse at 50% 30%,#fff7df,transparent 70%),
+    linear-gradient(175deg,#f5dfca,#f9e9d9 76%,#edcfb4);
+}
 .wish-stage .luck-hamster { width:128px;left:22px; }
 .wish-stage :is(.wish-pose-pray,.wish-pose-blow) { opacity:0; }
 .luck-hamster:is([data-pose=pray],[data-pose=blow]) img:first-child { opacity:0; }
 .luck-hamster[data-pose=pray] .wish-pose-pray,
 .luck-hamster[data-pose=blow] .wish-pose-blow { opacity:1; }
 .luck-hamster[data-pose=blow] { animation:mascot-blow .92s ease-in-out both; }
-.wish-stars { display:none;position:absolute;inset:auto 0 8px;text-align:center;color:#bc8ba9;pointer-events:none; }
+.wish-stars { display:none;position:absolute;inset:auto 0 8px;text-align:center;color:#a96e34;pointer-events:none; }
 [data-wish-phase=pray] .wish-stars { display:block;animation:wish-rise 2s infinite; }
 .candle {
   position:absolute;bottom:34px;left:calc(50% - 95px);width:15px;height:37px;
@@ -107,8 +122,8 @@
 }
 #luck-body .wish-result { color:#66465e;text-align:center; }
 .wish-card {
-  padding:12px 15px 14px;overflow-wrap:anywhere;border:1px solid #ead3e6;border-radius:15px;
-  background:linear-gradient(145deg,#fff4ed,#f1e5f8);box-shadow:0 3px 8px #6a476112;
+  padding:12px 15px 14px;overflow-wrap:anywhere;border:1px solid #e8cdb2;border-radius:15px;
+  background:linear-gradient(145deg,#fff9e9,#fbe3d1);box-shadow:0 3px 8px #80523012;
   animation:wish-card-rise .42s cubic-bezier(.2,.7,.32,1) both;
 }
 .wish-card span { font-size:.77rem;font-weight:700;color:#795475; }
